@@ -1,6 +1,6 @@
-libaql (0.6.0-1) unstable; urgency=medium
+libaql (0.7.0-1) unstable; urgency=medium
 
-  * Translation of the specification libaql 0.6.0
-    (sha256 2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f).
+  * Translation of libaql.spec.md Version 0.7.0 to Go.
+    Spec SHA256 646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65.
 
- -- Matthias G. Eckermann <mge@mailbox.org>  Sat, 28 Nov 2026 00:00:00 +0000
+ -- Matthias G. Eckermann <mge@mailbox.org>  Sat, 28 Nov 2026 12:00:00 +0000

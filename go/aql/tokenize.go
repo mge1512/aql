@@ -1,19 +1,19 @@
-// generated from spec: libaql.spec.md sha256:2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
+// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
 
 package aql
 
-// BEHAVIOR tokenize: splits the text of a statement into tokens. The
-// functions lexStrict and lexLenient come from re2c (lexer.re, tokens.re)
-// and decide which row of the token table fits. This file only acts by
-// the kind of the row and finds the values of a token.
-
 import (
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
 
+// BEHAVIOR tokenize: splits the text of a statement into tokens. The
+// tokenizers lexStrict and lexLenient come from the token table through
+// re2c (lexer.re); the code here acts by the row that they find.
+
 // token is a Token of the specification. kind is the token number of the
-// generated parser; END is the number 0 and is never in a token list.
+// parser (grammar.go); END is the number 0 and stands for no token.
 type token struct {
 	kind     int
 	text     string // the run; for CMP the operator, with <> as !=
@@ -21,7 +21,24 @@ type token struct {
 	position int    // position of the first character, counted from 1
 }
 
-// keywords maps a Keyword to its token number.
+// rowKind is the kind of each row of the token table that gives a token.
+var rowKind = map[int]int{
+	rowText1:   tokTEXT,
+	rowText2:   tokTEXT,
+	rowDate:    tokTEXT,
+	rowNumber:  tokNUMBER,
+	rowQstar:   tokQSTAR,
+	rowWord:    tokWORD,
+	rowCompare: tokCMP,
+	rowEquals:  tokEQ,
+	rowLparen:  tokLPAREN,
+	rowRparen:  tokRPAREN,
+	rowComma:   tokCOMMA,
+	rowSemi:    tokSEMI,
+	rowStar:    tokSTAR,
+}
+
+// keywords maps each Keyword, in capital letters, to its token number.
 var keywords = map[string]int{
 	"SELECT": tokSELECT, "DISTINCT": tokDISTINCT, "FROM": tokFROM, "AS": tokAS,
 	"JOIN": tokJOIN, "INNER": tokINNER, "LEFT": tokLEFT, "RIGHT": tokRIGHT,
@@ -30,76 +47,94 @@ var keywords = map[string]int{
 	"IN": tokIN, "CONTAINS": tokCONTAINS, "LIKE": tokLIKE, "BETWEEN": tokBETWEEN,
 	"MATCH": tokMATCH, "TRUE": tokTRUE, "FALSE": tokFALSE, "GROUP": tokGROUP,
 	"BY": tokBY, "HAVING": tokHAVING, "ORDER": tokORDER, "ASC": tokASC,
-	"DESC": tokDESC, "LIMIT": tokLIMIT, "OFFSET": tokOFFSET, "DESCRIBE": tokDESCRIBE,
-	"INSERT": tokINSERT, "INTO": tokINTO, "VALUES": tokVALUES, "UPDATE": tokUPDATE,
-	"SET": tokSET, "DELETE": tokDELETE,
+	"DESC": tokDESC, "LIMIT": tokLIMIT, "OFFSET": tokOFFSET,
+	"DESCRIBE": tokDESCRIBE, "INSERT": tokINSERT, "INTO": tokINTO,
+	"VALUES": tokVALUES, "UPDATE": tokUPDATE, "SET": tokSET, "DELETE": tokDELETE,
 }
 
-// rowKinds maps the kind of a row to the token number.
-var rowKinds = map[int]int{
-	rowTEXT: tokTEXT, rowNUMBER: tokNUMBER, rowQSTAR: tokQSTAR, rowWORD: tokWORD,
-	rowCMP: tokCMP, rowEQ: tokEQ, rowLPAREN: tokLPAREN, rowRPAREN: tokRPAREN,
-	rowCOMMA: tokCOMMA, rowSEMI: tokSEMI, rowSTAR: tokSTAR,
+// upperAZ writes the letters a to z of s as capital letters. Every other
+// character stays as it is.
+func upperAZ(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c >= 'a' && c <= 'z' {
+			c -= 'a' - 'A'
+		}
+		b.WriteByte(c)
+	}
+	return b.String()
 }
 
-// tokenize runs the steps of the BEHAVIOR. The text has at most
-// MaxStatementLength characters.
-func tokenize(text string, lenient bool, m *messages) ([]token, *AQLError) {
-	var tokens []token
+// tokenize splits text into tokens. text is valid UTF-8 and has at most
+// MaxStatementLength characters (parse-statement, step 1).
+func tokenize(text string, lenient bool, guide Guide) ([]token, *AqlError) {
 	lex := lexStrict
 	if lenient {
 		lex = lexLenient
 	}
-	place, position := 0, 1
-	// Step 1: repeat until no character is left.
+	var tokens []token
+	off := 0
+	pos := 1
+	// Step 1: repeat steps 2 to 4 until no character is left.
 	for {
 		// Step 2: the row of this place.
-		row, end := lex(text, place)
+		row, end := lex(text, off)
 		if row == rowEnd {
-			break
+			return tokens, nil
 		}
-		if end <= place {
-			row, end = rowNone, place+1
+		if row == rowNone {
+			r, _ := utf8.DecodeRuneInString(text[off:])
+			return nil, syntaxError(text, guide, "S02", vals{
+				"<c>": string(r), "<n>": strconv.Itoa(pos),
+			})
 		}
-		run := text[place:end]
+		run := text[off:end]
 		// Step 3: act by the kind of the row.
 		switch row {
-		case rowNone:
-			c, _ := utf8.DecodeRuneInString(text[place:])
-			return nil, syntaxError(m.msgS02(string(c), position))
-		case rowSkip:
-		case rowOpen:
-			c, _ := utf8.DecodeRuneInString(run)
-			return nil, syntaxError(m.msgS01(c, position))
-		case rowBad:
-			c, _ := utf8.DecodeRuneInString(run)
-			return nil, syntaxError(m.msgS02(string(c), position))
+		case rowSpaces:
+			// a. skip
+		case rowOpen1, rowOpen2:
+			// b. open
+			quote := "apostrophe"
+			if row == rowOpen2 {
+				quote = "double quote"
+			}
+			return nil, syntaxError(text, guide, "S01", vals{
+				"<quote>": quote, "<n>": strconv.Itoa(pos),
+			})
+		case rowBadDate, rowBadNum:
+			// c. bad
+			return nil, syntaxError(text, guide, "S13", vals{"<word>": run})
 		default:
-			tokens = append(tokens, newToken(row, run, position))
-			// Step 4: the token limit.
+			// d. one token of the kind of the row
+			tokens = append(tokens, newToken(row, run, pos))
+			// Step 4: the limit of tokens.
 			if len(tokens) > MaxTokens {
-				return nil, syntaxError(msgL02())
+				return nil, syntaxError(text, guide, "L02", nil)
 			}
 		}
-		position += utf8.RuneCountInString(run)
-		place = end
+		pos += utf8.RuneCountInString(run)
+		off = end
 	}
-	return tokens, nil
 }
 
-// newToken gives a run its kind and values by the rules for tokens.
-func newToken(row int, run string, position int) token {
-	t := token{kind: rowKinds[row], text: run, position: position}
+// newToken makes the token of a run by the rules for tokens.
+func newToken(row int, run string, pos int) token {
+	t := token{kind: rowKind[row], text: run, position: pos}
 	switch row {
-	case rowTEXT:
+	case rowText1, rowText2:
 		t.value = textContent(run)
-	case rowNUMBER:
+	case rowDate:
 		t.value = run
-	case rowWORD:
-		if k, ok := keywords[capitals(run)]; ok {
+	case rowNumber:
+		t.value = run
+	case rowWord:
+		if k, ok := keywords[upperAZ(run)]; ok {
 			t.kind = k
 		}
-	case rowCMP:
+	case rowCompare:
 		if run == "<>" {
 			t.text = "!="
 		}
@@ -107,32 +142,35 @@ func newToken(row int, run string, position int) token {
 	return t
 }
 
-// textContent is the content of a TEXT. A date without quotes is its run.
+// textContent is the content of the run of a text: the run without its
+// first and last character. The starting character written twice is one
+// such character. A backslash followed by n is a line break, by t a tab,
+// and by any other character that character.
 func textContent(run string) string {
-	if run == "" || (run[0] != '\'' && run[0] != '"') {
-		return run
-	}
-	quote := rune(run[0])
-	inner := []rune(run[1 : len(run)-1])
+	q := run[0]
+	inner := run[1 : len(run)-1]
 	var b strings.Builder
-	for i := 0; i < len(inner); i++ {
+	b.Grow(len(inner))
+	for i := 0; i < len(inner); {
 		c := inner[i]
 		switch {
 		case c == '\\' && i+1 < len(inner):
-			i++
-			switch inner[i] {
+			r, w := utf8.DecodeRuneInString(inner[i+1:])
+			switch r {
 			case 'n':
-				b.WriteRune('\n')
+				b.WriteByte('\n')
 			case 't':
-				b.WriteRune('\t')
+				b.WriteByte('\t')
 			default:
-				b.WriteRune(inner[i])
+				b.WriteString(inner[i+1 : i+1+w])
 			}
-		case c == quote && i+1 < len(inner) && inner[i+1] == quote:
-			i++
-			b.WriteRune(quote)
+			i += 1 + w
+		case c == q && i+1 < len(inner) && inner[i+1] == q:
+			b.WriteByte(q)
+			i += 2
 		default:
-			b.WriteRune(c)
+			b.WriteByte(c)
+			i++
 		}
 	}
 	return b.String()

@@ -1,88 +1,123 @@
-<!-- generated from spec: libaql.spec.md sha256:2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f -->
-# libaql (Go)
+<!-- generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65 -->
 
-libaql is the front end of AQL (API Query Language), for MCP servers. AQL is
-a small SQL dialect. A language model reads data with `SELECT` and
-`DESCRIBE`, and it changes one record with `INSERT`, `UPDATE` or
-`DELETE`. libaql reads the text of one statement. It returns the
-statement, or an error whose message says what to write instead.
+# libaql for Go
 
-This directory is the Go binding: the module
-`github.com/mge1512/aql/go/aql`, package `aql`, Version 0.6.0 of the
-specification `specification/libaql.spec.md`.
+This is the Go binding of libaql, the library that reads AQL (API Query
+Language). AQL is a small SQL dialect. An MCP server offers it as the
+interface to the data behind an API. A language model reads data with
+`SELECT` and `DESCRIBE`, and it changes one record with `INSERT`, `UPDATE`
+or `DELETE`.
+
+This binding is a translation of `specification/libaql.spec.md`, Version
+0.7.0. It contains the front end of the language: the tokens, the
+grammar, the limits, and the messages for a statement that cannot be
+read. It does not look up names. An entity or a field stays as the
+statement writes it.
+
+- Module: `github.com/mge1512/aql/go/aql`
+- Package: `aql`
+- License: MIT (see `LICENSE`)
 
 ## Public interface
 
 ```go
-func ParseStatement(text string, allowedKinds []StatementKind, guide Guide) (Statement, error)
-func ReadSet() []StatementKind   // select, describe: for the query tool
-func WriteSet() []StatementKind  // insert, update, delete: for the execute tool
+func ParseStatement(text string, allowedKinds []aql.StatementKind, guide aql.Guide) (aql.Statement, *aql.AqlError)
+func ReadSet() []aql.StatementKind   // select, describe: the query tool
+func WriteSet() []aql.StatementKind  // insert, update, delete: the execute tool
 ```
 
-- `allowedKinds` is `ReadSet()` or `WriteSet()`.
-- `guide.Entities` has the names of the entities of the server. It must
-  not be empty. `guide.Example` is a read statement that the server
-  accepts. The messages use both.
-- The result is one of `ReadStatement`, `DescribeStatement`,
-  `InsertStatement`, `UpdateStatement` and `DeleteStatement`, or an
-  error of the type `*AQLError` with the kind `syntax`.
-- The library looks up no name. An entity or a field stays as the statement
-  writes it. A number keeps every digit, as text.
+`ParseStatement` returns one of two results:
 
-Example:
+- A `Statement`: `ReadStatement`, `DescribeStatement`, `InsertStatement`,
+  `UpdateStatement` or `DeleteStatement`.
+- An `*AqlError` of the kind `syntax`. Its message tells the model what to
+  send instead.
+
+The function never returns both results, and never returns neither. A
+`Guide` gives the names of the entities of the server and an example
+statement. Messages use both.
 
 ```go
 guide := aql.Guide{
 	Entities: []string{"tickets", "projects", "users"},
 	Example:  "SELECT id, name, status FROM tickets WHERE project = 'P-1'",
 }
-st, err := aql.ParseStatement("SELECT id FROM tickets WHERE status = 'open'", aql.ReadSet(), guide)
+st, err := aql.ParseStatement("SELECT * FROM tickets WHERE status = 'open'", aql.ReadSet(), guide)
 if err != nil {
-	return err.Error() // a message for the language model
+	return err.Message // a syntax error with a form or an example
 }
 read := st.(aql.ReadStatement)
 ```
 
+If a field of a statement can be absent, it is a pointer, a nil interface
+or an empty slice. A `Number` keeps every digit as the statement writes
+it, for example `"-2.5"`. The limits of the specification are the
+constants `MaxStatementLength`, `MaxTokens`, `MaxNesting`,
+`MaxPatternLength`, `MaxEcho` and `ExcerptLength`.
+
+The library uses only the Go standard library. It does not read files,
+make network calls or read environment variables. The same inputs always
+give the same result, and it is safe to call from several goroutines at
+the same time.
+
 The API reference comes from the documentation comments: `make doc`, or
 `go doc -all github.com/mge1512/aql/go/aql`.
 
+## How it is built
+
+The tokenizer and the parser are generated. They are not written by hand:
+
+| File | Comes from |
+|---|---|
+| `tokens.re` | The token table definitions of the specification, copied byte for byte |
+| `lexer.re` → `lexer.go` | re2c 4.6 makes `lexer.go`: a strict tokenizer and a lenient tokenizer |
+| `grammar.y` → `grammar.go` | lemongrass 0.1.1 makes `grammar.go`, the LALR(1) parser |
+
+`lexer.go` and `grammar.go` are committed. Do not edit them. After you
+change `lexer.re`, `tokens.re` or `grammar.y`, run `make generate` and
+commit the result.
+
+| Target | Effect |
+|---|---|
+| `make build` | Checks that the tools have the pinned versions, that the generated files are current (`check-generated`), and that the token table and the grammar are those of the specification (`check-spec`). Then it compiles. |
+| `make test` | `make build`, then `go test ./...` with the tests in `independent_tests/` |
+| `make dist` | Writes `libaql-<VERSION>.tar.gz` with `specification/libaql.spec.md` and `go/aql/` |
+| `make doc` | Prints the API reference |
+| `make generate` | Writes `grammar.go` and `lexer.go` again |
+
+The build needs Go 1.24 or newer, lemongrass 0.1.1 and re2c 4.6. It needs
+no network access. If the lemongrass Go template is not in the default
+place, set `LEMONGRASS_TEMPLATE`. The default is
+`/usr/share/lemongrass/lempar.go`.
+
 ## Consumers
 
-A server for one backend binds to libaql through the DEPENDENCIES section of
-its own specification. It adds what is particular to the backend: the names
-of the entities and fields, and the calls of the API. Every such server reads
-a statement in the same way and answers a mistake with the same message.
-
-## Version alignment
-
-A consumer pins the Version of the specification (0.6.0) and its SHA-256
-(`2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f`) in its DEPENDENCIES section, and records the hash in its
-translation report. The build service builds the library from source and
-holds all consumers on one Version. The release tag is `go/aql/v0.6.0`.
-
-## Build
-
-The build needs Go 1.24 or newer, lemongrass 0.1.1 and re2c 4.6. The
-versions of the two tools are exact, because the build compares the
-generated files `grammar.go` and `lexer.go` with what the tools write.
-
-| Target | Purpose |
-|---|---|
-| `make build` | check the tools, the generated files and the parity with the specification; then `go build` |
-| `make test` | `make build`, then `go test ./...` |
-| `make generate` | write `grammar.go` and `lexer.go` again, after a change of `grammar.y`, `lexer.re` or `tokens.re` |
-| `make dist` | the release source tarball |
-| `make doc` | the API reference |
-| `make clean` | remove build output |
-
-Nobody edits `tokens.re`, `lexer.go` or `grammar.go` by hand.
+A consumer is a server for one backend, named `mcp-server-<backend>-aql`.
+It binds to this library through its DEPENDENCIES section. The server adds
+the catalog of its backend and an adapter to the API of the backend. It
+gives `ReadSet()` to its query tool and `WriteSet()` to its execute tool.
 
 ## Installation
 
-Signed packages come from the build service (build.opensuse.org), as a
-dependency of the servers at build time. A user of a server needs no
-package of the library. There is no installation with curl.
+The library is not installed with curl or from an ad-hoc tarball. The
+build service (build.opensuse.org) builds it from source into signed
+packages:
 
-## License
+- RPM: `golang-github-mge1512-aql-devel`, from `libaql.spec`
+- DEB: `golang-github-mge1512-aql-dev`, from `debian/`
 
-MIT. See `LICENSE`.
+Both packages install the Go source under
+`/usr/share/gocode/src/github.com/mge1512/aql/go/aql`. They are build
+dependencies of the servers. A user of a server does not need a package
+of the library.
+
+## Version alignment
+
+The Version of this binding is the Version of the specification. It is in
+the file `VERSION`, and the release tag is `go/aql/v<VERSION>`. Every
+consumer pins this Version and the SHA256 of the specification. The
+SHA256 is also in the head comment of every source file and in
+`TRANSLATION_REPORT.md`. The build service builds all consumers against
+the same Version. The public interface does not change within one
+Version: names can be added, but a removal or a rename needs a new Version
+of the specification.

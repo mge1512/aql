@@ -1,12 +1,10 @@
-# generated from spec: libaql.spec.md sha256:2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
+# generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
 #
-# Makefile of libaql, the Go binding. The tools of the build are
-# lemongrass and re2c; the package build calls `make build` and
-# `make test` and needs no network.
+# Makefile of libaql for Go. The library has no binary: build compiles the
+# package, test runs the tests, dist writes the release source tarball.
 
-SPEC_SHA256 = 2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
+SPEC_SHA256 = 646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
 VERSION    := $(shell cat VERSION)
-NAME        = libaql
 
 # Tools of the build and their pinned versions.
 LEMONGRASS          ?= lemongrass
@@ -36,6 +34,7 @@ check-tools:
 generate: check-tools
 	$(LEMONGRASS) $(LEMONGRASS_FLAGS) grammar.y
 	$(RE2C) $(RE2C_FLAGS) lexer.re -o lexer.go
+	chmod 644 lexer.go
 
 # The generated files in this directory must be what the tools write now.
 check-generated: check-tools
@@ -58,14 +57,18 @@ test: build
 clean:
 	$(GO) clean ./...
 
-.PHONY: dist doc
+.PHONY: doc dist
 
-# The API reference, from the documentation comments.
+# The API reference from the documentation comments.
 doc:
 	$(GO) doc -all .
 
 # The release source tarball. It keeps the layout of the repository:
-# specification/libaql.spec.md and go/aql/.
+# specification/libaql.spec.md and go/aql/, below libaql-VERSION/.
+DIST_DIR ?= .
 dist:
-	tar -C ../.. --exclude='*.tar.gz' --transform 's,^,$(NAME)-$(VERSION)/,' \
-	  -czf $(NAME)-$(VERSION).tar.gz specification/libaql.spec.md go/aql
+	tar -C ../.. --sort=name --owner=0 --group=0 --numeric-owner \
+	  --mtime='@0' --transform 's,^,libaql-$(VERSION)/,' \
+	  --exclude='*.tar.gz' \
+	  -czf $(DIST_DIR)/libaql-$(VERSION).tar.gz \
+	  specification/libaql.spec.md go/aql

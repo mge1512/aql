@@ -1,138 +1,172 @@
-# TRANSLATION_REPORT.md: libaql (Go)
+# TRANSLATION_REPORT — libaql, Go binding
 
-Spec-SHA256: 2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
-Spec-SHA256 (host): 2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
-Included-Specs: none (META declares no `Includes:`)
+Spec-SHA256: 646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+Spec-SHA256 (host): 646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+LLM-Name: claude-opus-5-5
+Mode: translator
+Date: 2026-11-28
+Spec Version: 0.7.0 (Spec-Schema 0.4.0, Deployment: library)
+
+Included-Specs: (none — the specification has no `Includes:` directive, so the merged hash equals the host hash)
 
 | Path | SHA256 |
 |------|--------|
 
-LLM-Name: claude
-Mode: translator
-Date: 2026-11-28
-
-`ROLE.md` holds `llm-name: <model-name>`, which is a placeholder. The
-translator used `claude` for the directory `independent_tests/claude/` and
-did not change `ROLE.md`.
-
 ## Translation Inputs (provenance)
 
-- Spec-SHA256 (merged): 2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
-- Spec-SHA256 (host): 2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
-- Decisions-Hints-SHA256: specification/libaql.go.hints.md 4678ff3ac07f0f65f562fa7df5ae72d214a2b6a31bff4487f5c4351b7e6f45ae
-- Milestones-Hints-SHA256: none
-- Template-SHA256: pcd-translate/templates/library.template.md 3a70fd013352700230b61731021c40369e3a4da45953fd95ef2fd7028f4ce0b7 (Version 0.1.0)
-- Prompt-SHA256: pcd-translate/prompts/prompt.md 7b54336daad95c91506b06ac419232067052a8ba893ee1ffa8d9486fc297607f
-- Mode-SHA256: pcd-translate/modes/translator.md b61beef3f426e16dcc13dfbc5e448bda73b8cd4d943f320eac58bd455f1976ba
-- Library-Hints-SHA256: .pcd/hints/library.go.lemongrass.hints.md e8931fb55149f9bf534a95be3b909ce4d66a48784d5822b946aa1cca45455dd8
-- Library-Hints-SHA256: .pcd/hints/library.go.re2c.hints.md 07343f0cb281a6593079ed20b819c3290e490d44a9c0eb04e882da317f4efacd
+- Spec-SHA256 (merged): 646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+- Spec-SHA256 (host): `specification/libaql.spec.md` 646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65 (hashed only; the file was not opened, see SKILL.md section 4)
+- Decisions-Hints-SHA256: `specification/libaql.go.hints.md` 007f36ae8d4ca741f0c845c9ccd19f33ce5d9fb2e811666111a4b38a3bb7c318
+- Milestones-Hints-SHA256: none (the bundles have no MILESTONE section; the full specification was translated)
+- Template-SHA256: `pcd-translate/templates/library.template.md` (Version 0.1.0) 3a70fd013352700230b61731021c40369e3a4da45953fd95ef2fd7028f4ce0b7
+- Prompt-SHA256: `pcd-translate/prompts/prompt.md` 7b54336daad95c91506b06ac419232067052a8ba893ee1ffa8d9486fc297607f
+- Mode-SHA256: `pcd-translate/modes/translator.md` b61beef3f426e16dcc13dfbc5e448bda73b8cd4d943f320eac58bd455f1976ba
+- Library-Hints-SHA256: `.pcd/hints/library.go.lemongrass.hints.md` e8931fb55149f9bf534a95be3b909ce4d66a48784d5822b946aa1cca45455dd8
+- Library-Hints-SHA256: `.pcd/hints/library.go.re2c.hints.md` 065ff7adf8ae99f096c2437f4ed9eb7ea9795322564e7c965f5c68cb9d239d80
 - Style-Hints-SHA256: none
-- Role-SHA256: specification/ROLE.md 167c5f73c7dc5327aaf76de7b26a6b5cf3fde39a4361d6755382137083355260
-- Upgrade-Brief-SHA256: none (no `UPGRADE.md`; full translation into an empty `go/aql/`)
+- Role-SHA256: `specification/ROLE.md` e7839aedd9096d8059dd7854cfe94a01bd492cfbce204a445d37f8306c8930cf
+- Upgrade-Brief-SHA256: none (no `UPGRADE.md`; this is a full regeneration into a clean worktree, and the earlier translation was not read)
 - Directive-SHA256: none
-- Slice-Spec-Hash: spec:c200af55518fdfe36de34be5a2dfdcc822a16e31410c131bbd8390a6d7897c0f (`pcd-slice version`)
-- Slice-Source-SHA256: source-sha256=2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
-- Slice-Hints-SHA256: hints-sha256=4678ff3ac07f0f65f562fa7df5ae72d214a2b6a31bff4487f5c4351b7e6f45ae
-- Slice-Manifest-SHA256: specification/spec.d/MANIFEST.tsv ffec15519939a3fb6cb432f6798f112f0b789fdd8423f114475f83200bcbe840
+- Bundle-SHA256: `spec.d/preamble.md` 0994ff326ba537e384f4955731a3a0a131951082aff51283292ce97fe58fa89a
+- Bundle-SHA256: `spec.d/tokenize.md` 762f43dc8df1ec232a8834e6864ab6f37249f2a43e843d8e5b4826dc7e3fd715
+- Bundle-SHA256: `spec.d/parse-statement.md` 39dd6dbef9c32185e27ee52f0fed9d0599500d5e9f29004de77246a683e13723
+- Bundle-SHA256: `spec.d/classify-failure.md` 91436ef993b7384c651cf039409796d4475f9fbcbf351611e0f900c139fa25e4
+- Bundle-SHA256: `spec.d/check-forms.md` ff75fbfe2f2a9c4315db379be1467b80dbc4dba3ceb261b5e02ca497711cdca8
+- Bundle-SHA256: `spec.d/syntax-messages.md` 2b41ae0f5898efd3cf4a30527de7a161fac56e1f6803fd7e4ac45c25ec15dbed
+- Slicer-Spec: spec:c200af55518fdfe36de34be5a2dfdcc822a16e31410c131bbd8390a6d7897c0f (from `pcd-slice version`)
+- Preamble-Line: source-sha256=646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65 hints-sha256=007f36ae8d4ca741f0c845c9ccd19f33ce5d9fb2e811666111a4b38a3bb7c318
+- Manifest-SHA256: `spec.d/MANIFEST.tsv` fb1d273d7914a0543aa89d3a55026f7c0f6407b31e3a336272d5701c4cbbca6b
 - Skill-SHA256: pcd-translate/SKILL.md 27b6947e8c205dba713156978a09d346d3b8d44013cb0ed02e5e291b81c2fd9e
 - Skill-Manifest-SHA256: 71026a4e6a4154d27a2319176dd619b70d655ac92e85e25682768786c21378cf
-- Toolchain: pcd-lint 0.4.0 cli (checked by `check-tools.sh`; not run separately)
-- Toolchain: pcd-slice 0.1.1 cli
+- Toolchain: pcd-slice 0.1.1 cli (`check` was run at the start and again at the end of the session; both runs were clean)
+- Toolchain: pcd-lint 0.4.0 cli (`scripts/check-tools.sh` confirmed that it is present and acceptable; it was not run in this session)
+- Build-Tools: lemongrass 0.1.1, re2c 4.6, go 1.27.4 (GOTOOLCHAIN=local; go.mod declares `go 1.24`)
 - Guard-Override: none
-
-Guard: `check-tools.sh` exited 0. `pcd-slice check` was clean before the
-first step and again after the last step, so the sources did not move
-during the session. The translator read `spec.d/preamble.md` and the five
-behavior bundles. It did not open `libaql.spec.md`. The build target
-`check-spec` reads the specification as a tool, as the hints prescribe,
-and the `tokens.re` definitions were extracted from the tokenize bundle.
 
 ## Tests-First-Compliance
 
-yes. The seven files in `independent_tests/claude/` were written before
-any implementation file. The structural check (7 test files, 0
-implementation `.go` files) ran before `go.mod`, `tokens.re`, `lexer.re`
-and the Go sources were written. `gofmt -w` aligned the spacing of two
-test files before the first test run; no assertion changed.
+yes. All seven files in `independent_tests/claude-opus-5-5/` were written
+before any implementation source. Before `types.go`, the first
+implementation file, was written, the structural guard checked the tree:
+7 test files and 0 implementation `.go` files.
 
 ## Continuity-Check
 
-not applicable: there is no test-author input. This is a single-LLM run.
+not applicable — no test-author input. This is a single-LLM run.
 
 ## Resolution
 
-- Target language: Go. The library template declares no default; the
-  decisions hints `libaql.go.hints.md` declare `Language: Go`. No preset
-  overrides it.
-- Module identity: `github.com/mge1512/aql/go/aql`, package `aql`, from
-  source 2 (the language hints file). The spec META has no `Module:`
-  field, and there is no prior manifest. There is no conflict.
-- Delivery mode: filesystem. The files are written to `go/aql/` in the
-  repository. Nothing was committed; the maintainer reviews and commits.
-- Active MILESTONE: none. The specification has no MILESTONE section, so
-  the full specification was translated.
-- Constraint fields: every BEHAVIOR is `Constraint: required`. No
-  behavior is `supported` or `forbidden`.
-- INTERFACES: `Aql` with `ParseStatement`. Test double: none, as the
-  specification declares ("The methods of this Version read nothing but
-  their inputs").
-- TYPE-BINDINGS / GENERATED-FILE-BINDINGS: the template has neither
-  section. Types follow the Go mapping listed under Public API Surface.
-- COMPONENT entries: the specification has no DELIVERABLES section.
+- Template: `library.template.md` v0.1.0. Template-For = library. The
+  checks of BEHAVIOR resolve passed: no forbidden key is set, and no
+  curl install is used.
+- Target language: Go. The language comes from the decisions hints
+  (`Language: Go`), because the template has no default language. No
+  preset layer overrides it.
+- Module identity: `github.com/mge1512/aql/go/aql`, package `aql`. The
+  source is the language hints file (source 2). The spec META has no
+  `Module:` field (source 1), and no earlier manifest was used (source 3,
+  because this is a clean regeneration). The identity is the same in
+  `go.mod`, `README.md`, `libaql.spec` (`goipath`) and `debian/control`
+  (`XS-Go-Import-Path`).
+- Delivery mode: filesystem. The files are written into
+  `go/aql/` of the repository. Nothing is committed: the branch is
+  `main`, and the deletions of the earlier translation are still
+  unstaged in the worktree. The maintainer commits.
+- Resume logic: not used. This was a fresh run.
+- MILESTONE: none in the bundles. The full specification was translated.
 
-## How STEPS ordering was applied
-
-- tokenize (`tokenize.go`): steps 1 to 4 in order, in one loop. Step 2
-  is `lexStrict` / `lexLenient` from re2c. The Go code acts only on the
-  row kind it gets back (step 3a to 3d) and checks MaxTokens after each
-  token (step 4). Keywords are found with the letters A to Z only
-  (`capitals`). Positions add `utf8.RuneCountInString(run)`.
-- parse-statement (`parse_statement.go`): step 1 (L01), step 2 (strict
-  reading), step 3 (second reading only after a failed strict reading
-  and only with an inner apostrophe; on failure the error of step 2).
-  Inside `readStatement`: step 4 nesting, step 5 kind, step 6 allowed
-  kinds, step 7 function names (select only), step 8 the lemongrass
-  parser (`runParser`; on failure classify-failure), step 9 check-forms
-  and then the reading rules (`builder`).
-- check-forms (`check_forms.go`): step 1 collects the findings of all
-  rows C01 to C13, each with its token index. Step 2 returns none. Step
-  3 takes the smallest token index and, at the same token, the smallest
-  row.
-- classify-failure (`classify_failure.go`): step 1 is the token at which
-  the parser ran `%syntax_error` (from `runParser`), or END. Step 2 is
-  P and P2. Step 3 is `canComeNext`, a trial with a new parser, with a
-  cache per failure. Step 4 is the three tables, row by row, in order.
-- syntax-messages (`syntax_messages.go`): one function per message ID.
-  `echo` cuts to MaxEcho characters plus three periods (step 2),
-  `capitals` makes the capital letters (step 3), and the hint
-  placeholders start with one space (step 4).
-- MECHANISM of parse-statement step 8: `grammar.y` → lemongrass 0.1.1;
-  the generator exits 0, so there is no conflict. MECHANISM of
-  classify-failure step 3: trials with the generated parser only; no
-  table is read by hand.
-
-## Deliverables
+## Deliverables and file mapping
 
 | Deliverable | Files |
 |---|---|
-| source | `types.go`, `tokenize.go`, `parse_statement.go`, `check_forms.go`, `classify_failure.go`, `syntax_messages.go`; generator inputs `tokens.re`, `lexer.re`, `grammar.y`; generated `lexer.go` (re2c 4.6), `grammar.go` (lemongrass 0.1.1); `go.mod`; `VERSION` |
-| spec parity | `check-spec.sh` (hints section 8, copied as it stands) |
-| build | `Makefile` (hints section 3 verbatim, plus `SPEC_SHA256`, `VERSION`, `NAME`, `doc`, `dist`) |
+| source | `types.go` (public types), `tokenize.go`, `parse_statement.go`, `classify_failure.go`, `check_forms.go`, `syntax_messages.go` (one file per BEHAVIOR); `go.mod`; `VERSION` |
+| front end (hints §2) | `tokens.re` (definitions block, byte for byte), `lexer.re` → `lexer.go` (re2c), `grammar.y` → `grammar.go` (lemongrass), `check-spec.sh` (hints §8 as it stands) |
+| build | `Makefile`: the lines of hints §3, plus `SPEC_SHA256`, `VERSION`, `doc` and `dist` |
 | api-docs | Go doc comments; `make doc` runs `go doc -all .` |
 | docs | `README.md` |
-| license | `LICENSE` (SPDX identifier, URL, copyright line; no license text) |
-| RPM | `libaql.spec` (subpackage `libaql-devel`, Go sources) |
-| DEB | `debian/control`, `debian/changelog`, `debian/rules`, `debian/copyright` |
-| tests | `independent_tests/claude/*_test.go` (7 files) |
-| report | `TRANSLATION_REPORT.md` |
+| license | `LICENSE` (SPDX MIT and the authoritative URLs, not the full text) |
+| RPM | `libaql.spec` (`# pcd-spec-sha256:` comment) → package `golang-github-mge1512-aql-devel` |
+| DEB | `debian/control` (`X-PCD-Spec-SHA256:`), `debian/changelog`, `debian/rules`, `debian/copyright` (DEP-5) → package `golang-github-mge1512-aql-dev` |
+| tests | `independent_tests/claude-opus-5-5/*_test.go` |
+| report | `TRANSLATION_REPORT.md` (this file) |
 
-Spec-hash carriers: a header comment in every hand-written Go file and
-test file, in `lexer.re` (which re2c copies into `lexer.go`), and in the
-`%include` block of `grammar.y` (which lemongrass copies into
-`grammar.go`). The hash is also in the `Makefile` variable `SPEC_SHA256`,
-the `# pcd-spec-sha256:` comment of `libaql.spec`, the
-`X-PCD-Spec-SHA256:` field of `debian/control`, `debian/rules`,
-`debian/copyright`, `README.md` and `LICENSE`. There is no binary.
+No other file was written. In particular there is no `go.sum`, no
+`vendor/` directory, no `.gitignore` and no `go:generate` line. The
+spec DELIVERABLES section has no COMPONENT entries (it is not in the
+bundles).
+
+## How the specification was applied
+
+**STEPS order.**
+
+- **parse-statement** follows steps 1a, 1b, 2, 3, then 4 to 9 in this
+  order, inside `ParseStatement` and `readTokens`.
+  - 1a is `utf8.ValidString`. The position comes from a walk with
+    `utf8.DecodeRuneInString`.
+  - 1b is `utf8.RuneCountInString`. No `[]rune` copy of the text is made
+    before both checks pass.
+  - Steps 4 to 7 look at the tokens before the parser runs.
+  - Step 8 stops at the first refused token.
+  - Step 9 runs check-forms before the Statement is built.
+  - The second reading runs only when the strict reading failed and the
+    text has an apostrophe between a letter or digit and a letter. If the
+    second reading also fails, the result is the strict error.
+- **tokenize** follows steps 1 to 4 in `tokenize()`.
+  - re2c decides the row. The Go code acts only on the row it gets back.
+  - Positions add `utf8.RuneCountInString(run)` after each run.
+  - L02 is checked after each new token.
+- **classify-failure**
+  - Step 1: O is the token at which `%syntax_error` ran, or END.
+  - Step 3: every "can come next" question is a trial with a new parser
+    (`canComeNext`).
+  - Step 4: the rows are tested in table order, in one `switch` per
+    table.
+- **check-forms**: all findings are collected. The result is the finding
+  with the lowest token index, and on a tie the lowest row number.
+- **syntax-messages**: the placeholders are expanded in one pass.
+  - The MaxEcho cut and the rule that replaces the following period are
+    applied on the output stream.
+  - Capital letters change only a to z.
+  - Each hint starts with a space.
+
+**MECHANISM annotations.**
+
+- parse-statement step 8: lemongrass builds the parser from `grammar.y`
+  and reports no conflict (exit 0, 94 rules).
+- classify-failure step 3: the answer always comes from a trial with the
+  generated parser. No table of the parser is read by hand.
+
+**INTERFACES / test doubles.** There is one interface, `Aql`, with the
+method `ParseStatement`. The specification declares no test double, so
+none was made.
+
+**TYPE-BINDINGS / GENERATED-FILE-BINDINGS.** The template has neither
+section. The logical types were mapped as follows:
+
+- Sum types are Go interfaces with marker methods: `Statement`, `Value`,
+  `Operand`, `SelectItem`, `Condition` and `SortKey`.
+- "X or none" is a pointer (`*Word`, `*string`, `*Join`, `*uint32`) or a
+  nil interface (`Where`, `Having`).
+- Lists are slices, and an absent list is a nil slice.
+- `Number` is a string type that keeps the run as written.
+- `u32` is `uint32`.
+- `set of StatementKind` is `[]StatementKind`, as the hints say.
+- `Token` and `TokenKind` are internal (`token`, the parser token
+  numbers), because no method of the interface exposes them.
+
+**Constraint fields.** Every BEHAVIOR is `Constraint: required`, so
+nothing is supported-only or forbidden.
+
+**TOOLCHAIN-CONSTRAINTS.**
+
+- The parser is generated by lemongrass and the tokenizer by re2c, and
+  each needs only the standard library. There is no hand-written scanner
+  or parser, and no `regexp`.
+- `check-spec.sh`, the spec-parity check, runs in every `make build`.
+  - In this session it was also run against a copy with one changed rule.
+    It found the difference: the copy failed with exit 1.
+- `check-generated` compares `grammar.go` and `lexer.go` byte for byte
+  with fresh tool output, and it passed.
 
 ## Public API Surface
 
@@ -146,341 +180,298 @@ const MaxPatternLength = 200
 const MaxEcho = 40
 const ExcerptLength = 24
 
-func ParseStatement(text string, allowedKinds []StatementKind, guide Guide) (Statement, error)   // error is *AQLError
+func ParseStatement(text string, allowedKinds []StatementKind, guide Guide) (Statement, *AqlError)
 func ReadSet() []StatementKind
 func WriteSet() []StatementKind
 
 type StatementKind string
-const KindSelect, KindDescribe, KindInsert, KindUpdate, KindDelete StatementKind   // "select" ... "delete"
+const KindSelect, KindDescribe, KindInsert, KindUpdate, KindDelete StatementKind  // "select" "describe" "insert" "update" "delete"
+type Guide struct { Entities []string; Example string }
+type ErrorKind string
+const ErrorSyntax ErrorKind = "syntax"
+type AqlError struct { Kind ErrorKind; Message string }
+func (e *AqlError) Error() string
+
 type Word string
-type Value interface{ isValue() }                 // Text | Number | Boolean | Null
+type Value interface{ /* Text | Number | Boolean | Null */ }
 type Text string
 type Number string
 type Boolean bool
 type Null struct{}
 type AggregateFunction string
-const FunctionCount, FunctionSum, FunctionAvg, FunctionMin, FunctionMax AggregateFunction   // "count" ... "max"
-type Aggregate struct{ Function AggregateFunction; Argument *Word; Distinct bool }
-type Operand interface{ isOperand() }             // Word | Aggregate
-type SelectItem interface{ isSelectItem() }       // Star | QualifiedStar | OperandItem
+const FuncCount, FuncSum, FuncAvg, FuncMin, FuncMax AggregateFunction  // "count" "sum" "avg" "min" "max"
+type Aggregate struct { Function AggregateFunction; Argument *Word; Distinct bool }
+type Operand interface{ /* Word | Aggregate */ }
+type SelectItem interface{ /* Star | QualifiedStar | OperandItem */ }
 type Star struct{}
-type QualifiedStar struct{ Qualifier Word }
-type OperandItem struct{ Operand Operand; Label *string }
+type QualifiedStar struct { Qualifier Word }
+type OperandItem struct { Operand Operand; Label *string }
 type Operator string
-const OpEq, OpNe, OpLt, OpLe, OpGt, OpGe, OpContains, OpLike, OpMatch Operator   // "=" "!=" "<" "<=" ">" ">=" "contains" "like" "match"
-type Condition interface{ isCondition() }         // Comparison | NullTest | InList | InQuery | AllOf | AnyOf | Negation
-type Comparison struct{ Operand Operand; Operator Operator; Value Value }
-type NullTest struct{ Operand Operand; Negated bool }
-type InList struct{ Operand Operand; Values []Value }
-type InQuery struct{ Operand Operand; Query ReadStatement }
-type AllOf struct{ Members []Condition }
-type AnyOf struct{ Members []Condition }
-type Negation struct{ Member Condition }
-type Source struct{ Entity Word; Alias *Word }
-type Join struct{ Source Source; Left Word; Right Word }
-type QuotedLabel struct{ Label Text }
-type SortKey interface{ isSortKey() }             // Word | Aggregate | QuotedLabel
-type OrderKey struct{ Key SortKey; Descending bool }
-type Statement interface{ Kind() StatementKind }
-type ReadStatement struct{ Items []SelectItem; Distinct bool; Source Source; Join *Join; Where Condition; GroupBy []Word; Having Condition; OrderBy []OrderKey; Limit *uint32 }
-type DescribeStatement struct{ Entity *Word }
-type Assignment struct{ Field Word; Value Value }
-type InsertStatement struct{ Entity Word; Columns []Word; Values []Value }
-type UpdateStatement struct{ Entity Word; Assignments []Assignment; Guards []Assignment }
-type DeleteStatement struct{ Entity Word; Guards []Assignment }
-func (ReadStatement) Kind() StatementKind
-func (DescribeStatement) Kind() StatementKind
-func (InsertStatement) Kind() StatementKind
-func (UpdateStatement) Kind() StatementKind
-func (DeleteStatement) Kind() StatementKind
-type Guide struct{ Entities []string; Example string }
-type ErrorKind string
-const ErrorSyntax ErrorKind = "syntax"
-type AQLError struct{ Kind ErrorKind; Message string }
-func (e *AQLError) Error() string
+const OpEq, OpNe, OpLt, OpLe, OpGt, OpGe, OpContains, OpLike, OpMatch Operator  // "=" "!=" "<" "<=" ">" ">=" "contains" "like" "match"
+type Condition interface{ /* Comparison | NullTest | InList | InQuery | AllOf | AnyOf | Negation */ }
+type Comparison struct { Operand Operand; Operator Operator; Value Value }
+type NullTest struct { Operand Operand; Negated bool }
+type InList struct { Operand Operand; Values []Value }
+type InQuery struct { Operand Operand; Query ReadStatement }
+type AllOf struct { Members []Condition }
+type AnyOf struct { Members []Condition }
+type Negation struct { Member Condition }
+type Source struct { Entity Word; Alias *Word }
+type Join struct { Source Source; Left Word; Right Word }
+type QuotedLabel struct { Label Text }
+type SortKey interface{ /* Word | Aggregate | QuotedLabel */ }
+type OrderKey struct { Key SortKey; Descending bool }
+type Statement interface{ /* ReadStatement | DescribeStatement | InsertStatement | UpdateStatement | DeleteStatement */ }
+type ReadStatement struct { Items []SelectItem; Distinct bool; Source Source; Join *Join; Where Condition; GroupBy []Word; Having Condition; OrderBy []OrderKey; Limit *uint32 }
+type DescribeStatement struct { Entity *Word }
+type Assignment struct { Field Word; Value Value }
+type InsertStatement struct { Entity Word; Columns []Word; Values []Value }
+type UpdateStatement struct { Entity Word; Assignments []Assignment; Guards []Assignment }
+type DeleteStatement struct { Entity Word; Guards []Assignment }
 ```
 
-Exported by the generated `grammar.go` (lemongrass template), but not
-part of the interface: `YYACTIONTYPE`, `YYCODETYPE`, `YYMINORTYPE`, and
-the constants `YYERRORSYMBOL`, `YYFALLBACK`, `YYNOCODE`, `YYNRULE`,
-`YYNRULE_WITH_ACTION`, `YYNSTATE`, `YYNTOKEN`, `YYSTACKDEPTH`,
-`YYWILDCARD`, `YY_ACCEPT_ACTION`, `YY_ACTTAB_COUNT`, `YY_ERROR_ACTION`,
-`YY_MAX_DSTRCTR`, `YY_MAX_REDUCE`, `YY_MAX_SHIFT`, `YY_MAX_SHIFTREDUCE`,
-`YY_MIN_DSTRCTR`, `YY_MIN_REDUCE`, `YY_MIN_SHIFTREDUCE`, `YY_NO_ACTION`,
-`YY_REDUCE_COUNT`, `YY_REDUCE_MAX`, `YY_REDUCE_MIN`, `YY_SHIFT_COUNT`,
-`YY_SHIFT_MAX`, `YY_SHIFT_MIN`. The hints forbid editing `grammar.go`. See
-ambiguity 12.
-
-The spec types `Token`, `TokenKind` and `Keyword` belong to internal
-behaviors and are not exported (`token` in `tokenize.go`; the token
-numbers are the `tok*` constants of the generated parser).
+The marker methods (`isValue`, `isStatement`, and so on) are not
+exported. A continuity note: this run did not read the earlier
+translation from Version 0.6.0, so no comparison with its surface was
+made. A reviewer who diffs the two surfaces must treat every difference
+as an interface change.
 
 ## Specification ambiguities encountered
 
-1. tokenize bundle, hints section 4: a Go string with bytes that are not
-   valid UTF-8. The specification does not say what happens. As the
-   hints say, no check was added. Outside a text, the re2c rule `*` wins
-   at such a byte, and the result is S02. The `<c>` of S02 is then U+FFFD
-   (the decode result of the byte), because the byte alone would make the
-   message invalid UTF-8. Inside a text, open_1/open_2 wins, and the
-   result is S01.
-2. syntax-messages, step 1 and step 2, message S12 `unknown function
-   <NAME>. Functions: ...`: a cut `<NAME>` ends with `...`, and the
-   period of the template follows it, which gives `FFF....`. The
-   implementation does this literally. If three periods are wanted, the
-   specification must say that the cut replaces the period that follows.
-3. INVARIANTS, "every syntax error shows a form or a statement, or says in
-   plain words what to send instead". S02 (`unexpected character <c> at
-   position <n>.`, without a hint) and W08 (`<n> fields but <m> values`)
-   do neither. The test `TestMessagesSayWhatToSend` leaves these two
-   out. Either the invariant or these two texts needs a change.
-4. check-forms C07, "negative, not whole, or more than 9 digits": the
-   check reads the run literally. A leading `-` is negative (so is `-0`),
-   any `.` is not whole (so is `2.0`), and every digit of the run counts
-   (so does `0000000001`). A mathematical reading would accept `-0`,
-   `2.0` and leading zeros.
-5. check-forms C02, "other than COUNT(1)": the check compares the run with
-   `1`. `COUNT(01)` and `COUNT(1.0)` are refused.
-6. parse-statement reading rules, "Conditions that are joined by OR are
-   the members of one AnyOf ... the parentheses add nothing". In this
-   implementation, a chain in parentheses stays one member:
-   `(a OR b) OR c` gives `AnyOf[AnyOf[a, b], c]`, and `a OR b OR c` gives
-   `AnyOf[a, b, c]`. The other reading would flatten the first form too.
-7. syntax-messages step 3, "in capital letters": only the letters a to z
-   are changed, the same rule as keyword detection (hints section 4).
-   Other letters keep their case.
-8. syntax-messages step 2 lists `<word>`, `<field>`, `<entity>` and
-   `<NAME>` for the MaxEcho cut. `<FUNCTION>` (S18, R24, C01, C03) and
-   `<KEYWORD>` (S08) are cut as well, so that the INVARIANT on MaxEcho
-   holds for every message. In this Version those values are short
-   anyway.
-9. INTERFACES, `allowed_kinds: set of StatementKind`: in Go this is
-   `[]StatementKind`, with `ReadSet()` and `WriteSet()`. Steps 5c and 6
-   tell the read set by membership of select or describe. The
-   PRECONDITION makes this the same as comparing the sets.
-10. check-forms C12/C13 "the WHERE condition": the implementation scans
-    every token after the first WHERE of an UPDATE or DELETE. The tokens
-    of a subquery after IN count too, but C13 at that IN comes first in
-    any case.
-11. Packaging: the hints put the complete result, `debian/` included,
-    into `go/aql/`. The `dist` tarball has `specification/` and `go/aql/`
-    at its top. `dpkg-buildpackage` expects `debian/` at the top of the
-    source tree, so `debian/rules` uses paths `go/aql/...` that are
-    relative to that top. The maintainer has to place `debian/` at the
-    top of the unpacked tarball, or the hints have to say where it goes.
-12. Public API surface (template PUBLIC-API-SURFACE): the lemongrass Go
-    template exports about 30 `YY*` names into package `aql`. They cannot
-    be removed without editing `grammar.go`, which the hints forbid.
-    Proposal for `library.go.lemongrass.hints.md`, or for the lemongrass
-    template: write these names in small letters, or state that they are
-    outside the stable interface.
+Each item names its bundle and the text that was ambiguous. Each one is
+input for the pcd-spec change mode.
+
+1. **parse-statement, step 3 / syntax-messages, `<apostrophe hint>`:
+   "a letter or digit and a letter, in the classes of tokenize".**
+   - Outside the tokenizer, the Go code checks these classes with
+     `unicode.L` from the Go standard library. The re2c tokenizer uses the
+     tables of re2c 4.6 (Unicode 17.0.0).
+   - For a letter that is new in Unicode 17 and missing from the tables of
+     the Go toolchain, the lenient row could fit while step 3 never
+     starts the second reading.
+   - Proposed hints text: "The check of step 3 and the apostrophe hint use
+     the Unicode tables of Go; their Unicode version may differ from the
+     one of re2c." Another option is to name a third re2c function for
+     this check.
+2. **syntax-messages, `<where>`: "without white space at their two
+   ends".** The bundle does not define the white space for this rule. I
+   used the class `space` of tokenize. Proposed spec text: "white space as
+   the class space of tokenize".
+3. **syntax-messages, step 2: "When a period of the message stands
+   directly after such a placeholder".**
+   - In R18 and in X13, `<field>` ends the `<what>` or `<problem>` text.
+     The period that follows is then part of the surrounding message
+     (`<expected>.`), not of the row text.
+   - I applied the rule to the final message text, so the three periods
+     also take the place of that period.
+   - Proposed spec text: "…directly after such a placeholder in the
+     final message, also across `<expected>` and `<problem>`…".
+4. **parse-statement, steps 5a and 7: "A WORD that is directly followed
+   by LPAREN".** I read this as the next token, so white space between the
+   two tokens is allowed (`COUNT (*)`). The bundle could also mean the
+   next character. Proposed spec text: "…followed by an LPAREN as the next
+   token".
+5. **classify-failure, R29 and X19 (every other case).** I found no read
+   statement that reaches R29: every failing place I tried matched a row
+   from R16 to R28. So R29 has no test, but X19 has one. This is an
+   observation, not a defect.
+6. **Absent values.** "label: string or none" is a separate case from an
+   empty label (`AS ''`). Pointers are used for that reason. The spec
+   could say that an empty text after AS is a label.
+7. **PUBLIC-API-SURFACE (template) and Go naming.** The interface lists
+   only `ParseStatement`. The exported names of the TYPES are a choice of
+   this translation (`Kind*`, `Op*`, `Func*`, `ErrorSyntax`). A later
+   translation at the same Version must keep them.
 
 ## Rules that could not be implemented exactly as written
 
-- Hints section 5: "The value of `%extra_argument` has the token list,
-  and an action reads the text and the value of a token there." The
-  actions here keep token indices only and read no token. The tokens are
-  read after the parse, when the statement is built. This also makes the
-  trials of classify-failure safe: the trial token has an index outside
-  the list, and no action reads it. `parseState` therefore has no token
-  list.
-- RPM and DEB: the package names (`libaql-devel`,
-  `golang-github-mge1512-aql-dev`), the build-requirement names
-  `lemongrass` and `re2c` with exact versions, and the install paths
-  (`%{_datadir}/go/src/...` for RPM, `/usr/share/gocode/src/...` for
-  DEB) follow common conventions. They were not verified on OBS. The
-  maintainer has to check them against the Go packaging macros of the
-  target distribution.
+- **Spec hash in every artifact.** Two files cannot carry the head
+  comment:
+  - `tokens.re`: the hints say to copy it byte for byte, and
+    `check-spec.sh` compares it with `cmp`.
+  - `check-spec.sh`: the hints say to write it "as it stands".
+  The prompt's hash invariant and the hints conflict here, and the hints
+  were followed. Proposed hints text: "tokens.re and check-spec.sh carry
+  no head comment; the hash is carried by lexer.re, which includes
+  tokens.re."
+- **The generated files.** `lexer.go` and `grammar.go` have the hash
+  comment, because lexer.re and grammar.y carry it. The comment is not on
+  the first line: the first line is the tool's "Code generated" line.
+- **DEB layout.** The hints put `debian/` in `go/aql/`, and its `rules`
+  work from the top of the dist tarball. `dpkg-buildpackage` expects
+  `debian/` at the root of the source tree, so the packager must copy
+  `go/aql/debian/` to the root of the unpacked tarball. Proposed hints
+  text that states this step, or a `dist` target that adds `debian/` at
+  the top.
+- **Package names and install path.** The template and the hints do not
+  name them. I chose these:
+  - RPM `golang-github-mge1512-aql-devel`; DEB
+    `golang-github-mge1512-aql-dev`.
+  - Install path `/usr/share/gocode/src/<import path>`.
+  The maintainer should confirm them against the conventions of the
+  build service.
 
 ## Compile gate
 
-pass. `make build && make test` ran in a fresh copy of
-`specification/libaql.spec.md` and `go/aql/`:
+`make build && make test` from a clean checkout passed. The checkout was
+the `make dist` tarball, unpacked in a scratch directory and removed
+afterwards.
 
-- `check-tools`: lemongrass 0.1.1 and re2c 4.6 found
-- `check-generated`: `grammar.go` and `lexer.go` are equal to fresh
-  output of the tools
+- `check-tools`: lemongrass 0.1.1 and re2c 4.6 matched the pins.
+- `check-generated`: `grammar.go` and `lexer.go` are byte-identical to
+  fresh tool output.
 - `check-spec`: "the token table and the grammar are those of the
-  specification"
-- `go build ./...`: ok (local Go 1.27.4; `go.mod` says `go 1.24`)
-- `go test ./...`: ok
+  specification".
+- `go build ./...` and `go test ./...` passed.
+- `go vet ./...` is clean.
+- `gofmt -l` lists only the two generated files, which hints say are
+  never formatted.
+- No EXAMPLE has a byte-exact golden file. The messages are compared as
+  whole strings, so every message comparison is byte-exact.
 
-`lemongrass` exit status 0 means that the grammar has no conflict. `go
-vet ./...` is clean. `gofmt -l` is clean on every hand-written file. `make
-dist` produced a tarball of 34 entries, which was then deleted. `make
-doc` works. After the run, `git status` shows only the new `go/`
-directory (and `ROLE.md` / `spec.d/`, which were present before the run).
+## Test results — translator suite
 
-## Test results: translator suite
+`go test -count=1 -v ./independent_tests/...`: 62 top-level tests passed,
+with 117 subtests. 0 failed and 0 were skipped. No test uses a live
+service, the filesystem or the network.
 
-`independent_tests/claude/`: 123 tests, 123 pass, 0 fail, 0 skip. No test
-needs a live service.
+| File | Tests (all PASS) |
+|---|---|
+| tokenize_test.go | TestTextsWithQuotesInside, TestKeywordsInSmallLetters, TestNumbersAndADateWithoutQuotes, TestStatementAboveTheTokenLimit, TestTokenLimitBoundary, TestTextThatIsNotClosed, TestDoubleQuotedTextThatIsNotClosed, TestCharacterWithoutARow, TestCharacterWithoutARowAfterWideCharacters, TestNumberFollowedByLetters, TestDateFollowedByLetters, TestKeywordOnlyWithLettersAToZ, TestWhiteSpaceAndEscapes, TestNumberKeepsEveryDigit, TestLettersAndSpacesOfOtherScripts, TestLineBreakInsideText |
+| parse_statement_test.go | TestReadStatementWithEveryClause, TestSelectIsImplied, TestJoinOfTwoEntities, TestSubqueryAfterIn, TestMatchCondition, TestBetweenAndNullAreRewritten, TestNotBeforeInAndBeforeACondition, TestParenthesesKeepTheirGroup, TestAggregatesWithDistinctAndLabel, TestWriteStatements, TestDescribeStatements, TestSecondReadingTakesTheApostrophe, TestStrictReadingIsKept, TestStatementAtTheTokenLimit, TestStatementAboveTheLengthLimit, TestLengthLimitBoundary, TestTextThatIsNotValid, TestTextThatIsNotValidComesFirst, TestStatementWithoutAKind, TestWriteStatementWithTheReadSet, TestReadStatementWithTheWriteSet, TestUnknownFunction, TestSecondReadingFailsToo, TestNestingAboveTheLimit, TestNestingLimitBoundary, TestGroupByAndInListWithNull, TestLabels, TestKindFromAWordWithParenthesis |
+| classify_failure_test.go | TestClassifyFailureReadTable (35 subtests), TestClassifyFailureDescribeTable (4), TestClassifyFailureWriteTable (23) |
+| check_forms_test.go | TestCheckFormsRead (23 subtests), TestCheckFormsBoundaries, TestCheckFormsWrite (18 subtests), TestWriteGuards |
+| syntax_messages_test.go | TestSyntaxMessagesRead (12 subtests), TestSyntaxMessagesWrite (2), TestMessagesFollowTheGuide, TestNoMessageRepeatsMoreThanMaxEcho |
+| invariants_test.go | TestStatementOrErrorForEveryText (4000 generated texts × 2 sets, determinism), TestConcurrentCallsAgree, TestTextAfterACompleteStatement, TestExamplesOfMessagesAreAccepted, TestFailingTokenDoesNotDependOnLaterTokens, TestReadSetAndWriteSet, TestLimits |
 
-tokenize bundle: TestTextsWithQuotesInside, TestKeywordsInSmallLetters,
-TestNumbersAndADateWithoutQuotes, TestStatementAboveTheTokenLimit,
-TestTextThatIsNotClosed, TestCharacterWithoutARow,
-TestNumberFollowedByLetters, TestDoubleQuotedTextThatIsNotClosed,
-TestDateFollowedByLetters, TestTokenLimitBoundary, TestTokenLimitPlusOne,
-TestKeywordOnlyWithLettersAToZ, TestBackslashEscapes,
-TestWhiteSpaceAndLineBreak, TestNumberKeepsEveryDigit,
-TestPositionsCountCharacters, TestCompareOperators: pass.
+Mutation check: I disabled the period-replacing cut rule for a moment.
+Two subtests then failed (`long_function_name_is_cut` and
+`field_is_cut_before_a_period`), so the suite catches that change. The
+change was reverted, and the suite passes again.
 
-parse-statement bundle: TestReadStatementWithEveryClause,
-TestSelectIsImplied, TestJoinOfTwoEntities, TestSubqueryAfterIn,
-TestMatchCondition, TestBetweenAndNullAreRewritten,
-TestNotBeforeInAndBeforeACondition, TestAggregatesWithDistinctAndLabel,
-TestWriteStatements, TestDescribeStatements,
-TestSecondReadingTakesTheApostrophe, TestStrictReadingIsKept,
-TestStatementAtTheTokenLimit, TestStatementAboveTheLengthLimit,
-TestStatementWithoutAKind, TestWriteStatementWithTheReadSet,
-TestReadStatementWithTheWriteSet, TestUnknownFunction,
-TestSecondReadingFailsToo, TestNestingAboveTheLimit,
-TestNestingAtTheLimit, TestLengthLimitBoundary,
-TestTextAfterACompleteStatement, TestEmptyStatement,
-TestFunctionNamesWithoutCase, TestLabelsAndKeys, TestNullsAndBooleans,
-TestNotBeforeOperatorsAndPrecedence,
-TestSecondReadingWithDigitBeforeApostrophe, TestUnknownFunctionInOrderBy,
-TestGuideExampleIsAccepted, TestKindsOfTheSets: pass.
+## Test results — test-author suite
 
-check-forms bundle: TestLikePatternAboveTheLimit, TestAggregateInWhere,
-TestSubqueryInsideASubquery, TestSubqueryWithTwoItems, TestStarInsideSum,
-TestLimitThatIsNotWhole, TestNullAfterAnOrderingOperator,
-TestNullAsAWrittenValue, TestColumnsAndValuesDiffer,
-TestOrInTheWhereOfAWriteStatement, TestOtherComparisonInAGuard,
-TestLikePatternAtTheLimit, TestNumbersInsideCalls, TestLimitBoundaries,
-TestNullAfterOtherOperators, TestCallInWhereOfASubquery,
-TestSubqueryWithAStar, TestFirstFindingWins, TestNullInInsert,
-TestMoreValuesThanColumns, TestGuardsOfDelete, TestGuardsWithOtherValues:
-pass.
-
-syntax-messages bundle: TestLongWordIsCut, TestApostropheHintInAMessage,
-TestWordAtMaxEchoIsNotCut, TestLongUnknownFunctionIsCut,
-TestExcerptIsCutAndTrimmed, TestApostropheHintAfterOtherMessages,
-TestLongRunGivesNoHint, TestDoubledApostropheGivesNoHint: pass.
-
-classify-failure bundle: TestFromIsMissing, TestEntityIsMissing,
-TestTextWithoutQuotes, TestIsWithoutNull, TestLeftJoinIsRefused,
-TestSecondJoinIsRefused, TestOffsetIsRefused, TestLimitWithTwoNumbers,
-TestSubqueryAsAValue, TestClausesInAnotherOrder,
-TestFieldWithoutAComparison, TestBetweenWithoutAnd, TestJoinWithoutOn,
-TestParenthesisThatIsNotClosed, TestCountWithoutAnArgument,
-TestSecondStatementAfterTheFirst, TestDescribeWithMoreText,
-TestDescribeWithAText, TestInsertWithoutInto, TestInsertWithoutFieldNames,
-TestInsertWithTwoRows, TestUpdateWithoutWhere, TestUpdateWithAnExpression,
-TestDeleteWithAnAlias, TestTextAfterAWriteStatement,
-TestValueWithoutQuotesInInsert, TestLimitWithTwoNumbersWithoutComma,
-TestOuterJoinInSmallLetters, TestSecondInnerJoin,
-TestSubqueryInParentheses, TestRowsForTheTokenBefore, TestJoinRows,
-TestComparisonAfterACall, TestValueAfterAnOperator,
-TestSumWithoutAnArgument, TestFieldNameAfterGroupBy,
-TestDescribeWithANumber, TestWriteTableRows: pass.
-
-INVARIANTS: TestEveryTextGivesAStatementOrAnError, TestMessagesAreShort,
-TestMessagesSayWhatToSend (S02 and W08 left out, see ambiguity 3),
-TestStrictReadingIsNeverReplaced, TestFailingTokenDoesNotDependOnTheRest,
-TestWordsKeepTheirCase: pass.
-
-The INVARIANT tests run over a corpus of more than 1000 texts: the example
-statements, every prefix of them, and mutations, with both sets. A
-separate throwaway probe, which is not a deliverable and was deleted, ran
-400,000 random token sequences with invalid UTF-8 and NUL. It found no
-panic and no result without exactly one of statement and error.
-
-## Test results: test-author suite
-
-not applicable: no test-author input.
+not applicable — no test-author input.
 
 ## Test Refinements
 
+Each edit was made before the first test run, while the fixtures were
+checked by hand against the bundles, except the last two rows.
+
 | Test | Result before | Action | Rationale |
 |---|---|---|---|
-| TestLongUnknownFunctionIsCut | failed | test edited | The test expected `FFF... Functions`. syntax-messages step 1 replaces `<NAME>` in the text `unknown function <NAME>. Functions: ...`, and step 2 makes `<NAME>` the first MaxEcho characters followed by three periods. The period of the template follows, so the message is `FFF.... Functions`. See ambiguity 2. |
-| all other 122 tests | passed | none | (none) |
+| TestTokenLimitBoundary | not run | test edited | I miscounted the tokens of the fixture. With 496 values the statement has exactly MaxTokens tokens (tokenize step 4); the fixture with `;` has 1001 tokens |
+| TestWhiteSpaceAndEscapes | not run | test edited | `a=1AND` is the row bad_num (tokenize, rows table and step 3c), not a NUMBER followed by AND; the accepted fixture now has a space |
+| TestClassifyFailureReadTable/R18, R29 | not run | test edited | The position of `p.b` was miscounted (48, not 46). The planned R29 fixture actually matches R28 (WORD can come next, classify-failure read table), so it was renamed R28_after_the_equals_of_on |
+| TestClassifyFailureWriteTable/X08_update, X17, X19 | not run | test edited | The excerpt is cut at ExcerptLength = 24 characters (syntax-messages `<where>`). `INSERT INTO tickets ()` matches X17, not X19; a new X19 fixture uses `IS` followed by a text |
+| TestTextAfterACompleteStatement | not run | test edited | The tail ` x` is a valid alias or DESCRIBE entity (grammar: `source ::= WORD WORD`, `describe ::= DESCRIBE WORD`), so it was removed from the tails |
+| invariants_test.go, parse_statement_test.go | passed | test edited | `gofmt -w` only: comment alignment. A doc comment with `''` was reworded, because gofmt turned it into a typographic quote. No assertion changed |
+| all others | passed | none | — |
 
-Before any test run, `gofmt -w` aligned the spacing in `show_test.go`
-and `tokenize_test.go`. No assertion changed, so these are not
-refinements.
+## Per-EXAMPLE confidence
 
-## Per-example confidence
-
-Tests-First-Compliance is `yes`, and every named test passes without a
-live service. The prompt's definition of High also asks for a
-test-author suite. That suite is absent, so the confidence is Medium for
-every EXAMPLE.
+Every EXAMPLE has a named test that passes without a live service, and
+Tests-First-Compliance is yes. The prompt's own definitions conflict on
+this case. "High" says "and, if present, the test-author suite", so High
+does not need a test-author suite. "Medium" lists "test-author tests are
+absent". This run had no test-author, so I used the more conservative
+reading, **Medium**, for all EXAMPLES.
 
 | EXAMPLE | Confidence | Verification method | Unverified claims |
 |---|---|---|---|
-| texts_with_quotes_inside | Medium | TestTextsWithQuotesInside | no independent suite |
-| keywords_in_small_letters | Medium | TestKeywordsInSmallLetters | no independent suite |
-| numbers_and_a_date_without_quotes | Medium | TestNumbersAndADateWithoutQuotes | no independent suite |
-| statement_above_the_token_limit | Medium | TestStatementAboveTheTokenLimit | no independent suite |
-| text_that_is_not_closed | Medium | TestTextThatIsNotClosed | no independent suite |
-| character_without_a_row | Medium | TestCharacterWithoutARow | no independent suite |
-| number_followed_by_letters | Medium | TestNumberFollowedByLetters | no independent suite |
-| read_statement_with_every_clause | Medium | TestReadStatementWithEveryClause | no independent suite |
-| select_is_implied | Medium | TestSelectIsImplied | no independent suite |
-| join_of_two_entities | Medium | TestJoinOfTwoEntities | no independent suite |
-| subquery_after_in | Medium | TestSubqueryAfterIn | no independent suite |
-| match_condition | Medium | TestMatchCondition | no independent suite |
-| between_and_null_are_rewritten | Medium | TestBetweenAndNullAreRewritten | no independent suite |
-| not_before_in_and_before_a_condition | Medium | TestNotBeforeInAndBeforeACondition | no independent suite |
-| aggregates_with_distinct_and_label | Medium | TestAggregatesWithDistinctAndLabel | no independent suite |
-| write_statements | Medium | TestWriteStatements | no independent suite |
-| describe_statements | Medium | TestDescribeStatements | no independent suite |
-| second_reading_takes_the_apostrophe | Medium | TestSecondReadingTakesTheApostrophe | no independent suite |
-| strict_reading_is_kept | Medium | TestStrictReadingIsKept | "no second reading is made" is shown by the result only, not by watching the reading |
-| statement_at_the_token_limit | Medium | TestStatementAtTheTokenLimit | no independent suite |
-| statement_above_the_length_limit | Medium | TestStatementAboveTheLengthLimit | no independent suite |
-| statement_without_a_kind | Medium | TestStatementWithoutAKind | no independent suite |
-| write_statement_with_the_read_set | Medium | TestWriteStatementWithTheReadSet | no independent suite |
-| read_statement_with_the_write_set | Medium | TestReadStatementWithTheWriteSet | no independent suite |
-| unknown_function | Medium | TestUnknownFunction | no independent suite |
-| second_reading_fails_too | Medium | TestSecondReadingFailsToo | no independent suite |
-| nesting_above_the_limit | Medium | TestNestingAboveTheLimit | no independent suite |
-| like_pattern_above_the_limit | Medium | TestLikePatternAboveTheLimit | no independent suite |
-| aggregate_in_where | Medium | TestAggregateInWhere | no independent suite |
-| subquery_inside_a_subquery | Medium | TestSubqueryInsideASubquery | no independent suite |
-| subquery_with_two_items | Medium | TestSubqueryWithTwoItems | no independent suite |
-| star_inside_sum | Medium | TestStarInsideSum | no independent suite |
-| limit_that_is_not_whole | Medium | TestLimitThatIsNotWhole | no independent suite |
-| null_after_an_ordering_operator | Medium | TestNullAfterAnOrderingOperator | no independent suite |
-| null_as_a_written_value | Medium | TestNullAsAWrittenValue | no independent suite |
-| columns_and_values_differ | Medium | TestColumnsAndValuesDiffer | no independent suite |
-| or_in_the_where_of_a_write_statement | Medium | TestOrInTheWhereOfAWriteStatement | no independent suite |
-| other_comparison_in_a_guard | Medium | TestOtherComparisonInAGuard | no independent suite |
-| long_word_is_cut | Medium | TestLongWordIsCut | no independent suite |
-| apostrophe_hint_in_a_message | Medium | TestApostropheHintInAMessage | no independent suite |
-| from_is_missing | Medium | TestFromIsMissing | no independent suite |
-| entity_is_missing | Medium | TestEntityIsMissing | no independent suite |
-| text_without_quotes | Medium | TestTextWithoutQuotes | no independent suite |
-| is_without_null | Medium | TestIsWithoutNull | no independent suite |
-| left_join_is_refused | Medium | TestLeftJoinIsRefused | no independent suite |
-| second_join_is_refused | Medium | TestSecondJoinIsRefused | no independent suite |
-| offset_is_refused | Medium | TestOffsetIsRefused | no independent suite |
-| limit_with_two_numbers | Medium | TestLimitWithTwoNumbers | no independent suite |
-| subquery_as_a_value | Medium | TestSubqueryAsAValue | no independent suite |
-| clauses_in_another_order | Medium | TestClausesInAnotherOrder | no independent suite |
-| field_without_a_comparison | Medium | TestFieldWithoutAComparison | no independent suite |
-| between_without_and | Medium | TestBetweenWithoutAnd | no independent suite |
-| join_without_on | Medium | TestJoinWithoutOn | no independent suite |
-| parenthesis_that_is_not_closed | Medium | TestParenthesisThatIsNotClosed | no independent suite |
-| count_without_an_argument | Medium | TestCountWithoutAnArgument | no independent suite |
-| second_statement_after_the_first | Medium | TestSecondStatementAfterTheFirst | no independent suite |
-| describe_with_more_text | Medium | TestDescribeWithMoreText | no independent suite |
-| describe_with_a_text | Medium | TestDescribeWithAText | no independent suite |
-| insert_without_into | Medium | TestInsertWithoutInto | no independent suite |
-| insert_without_field_names | Medium | TestInsertWithoutFieldNames | no independent suite |
-| insert_with_two_rows | Medium | TestInsertWithTwoRows | no independent suite |
-| update_without_where | Medium | TestUpdateWithoutWhere | no independent suite |
-| update_with_an_expression | Medium | TestUpdateWithAnExpression | no independent suite |
-| delete_with_an_alias | Medium | TestDeleteWithAnAlias | no independent suite |
-| text_after_a_write_statement | Medium | TestTextAfterAWriteStatement | no independent suite |
-| value_without_quotes_in_insert | Medium | TestValueWithoutQuotesInInsert | no independent suite |
+| texts_with_quotes_inside | Medium | TestTextsWithQuotesInside | none |
+| keywords_in_small_letters | Medium | TestKeywordsInSmallLetters | none |
+| numbers_and_a_date_without_quotes | Medium | TestNumbersAndADateWithoutQuotes | none |
+| statement_above_the_token_limit | Medium | TestStatementAboveTheTokenLimit | none |
+| text_that_is_not_closed | Medium | TestTextThatIsNotClosed | none |
+| character_without_a_row | Medium | TestCharacterWithoutARow | none |
+| number_followed_by_letters | Medium | TestNumberFollowedByLetters | none |
+| read_statement_with_every_clause | Medium | TestReadStatementWithEveryClause | none |
+| select_is_implied | Medium | TestSelectIsImplied | none |
+| join_of_two_entities | Medium | TestJoinOfTwoEntities | none |
+| subquery_after_in | Medium | TestSubqueryAfterIn | none |
+| match_condition | Medium | TestMatchCondition | none |
+| between_and_null_are_rewritten | Medium | TestBetweenAndNullAreRewritten | none |
+| not_before_in_and_before_a_condition | Medium | TestNotBeforeInAndBeforeACondition | none |
+| parentheses_keep_their_group | Medium | TestParenthesesKeepTheirGroup | none |
+| aggregates_with_distinct_and_label | Medium | TestAggregatesWithDistinctAndLabel | none |
+| write_statements | Medium | TestWriteStatements | none |
+| describe_statements | Medium | TestDescribeStatements | none |
+| second_reading_takes_the_apostrophe | Medium | TestSecondReadingTakesTheApostrophe | none |
+| strict_reading_is_kept | Medium | TestStrictReadingIsKept | "no second reading is made" is shown only through the result, because the reading order is not visible from outside |
+| statement_at_the_token_limit | Medium | TestStatementAtTheTokenLimit | none |
+| statement_above_the_length_limit | Medium | TestStatementAboveTheLengthLimit | none |
+| text_that_is_not_valid | Medium | TestTextThatIsNotValid | none |
+| statement_without_a_kind | Medium | TestStatementWithoutAKind | none |
+| write_statement_with_the_read_set | Medium | TestWriteStatementWithTheReadSet | none |
+| read_statement_with_the_write_set | Medium | TestReadStatementWithTheWriteSet | none |
+| unknown_function | Medium | TestUnknownFunction | none |
+| second_reading_fails_too | Medium | TestSecondReadingFailsToo | none |
+| nesting_above_the_limit | Medium | TestNestingAboveTheLimit | none |
+| from_is_missing | Medium | TestClassifyFailureReadTable/from_is_missing | none |
+| entity_is_missing | Medium | TestClassifyFailureReadTable/entity_is_missing | none |
+| text_without_quotes | Medium | TestClassifyFailureReadTable/text_without_quotes | none |
+| is_without_null | Medium | TestClassifyFailureReadTable/is_without_null | none |
+| left_join_is_refused | Medium | TestClassifyFailureReadTable/left_join_is_refused | none |
+| second_join_is_refused | Medium | TestClassifyFailureReadTable/second_join_is_refused | none |
+| offset_is_refused | Medium | TestClassifyFailureReadTable/offset_is_refused | none |
+| limit_with_two_numbers | Medium | TestClassifyFailureReadTable/limit_with_two_numbers | none |
+| subquery_as_a_value | Medium | TestClassifyFailureReadTable/subquery_as_a_value | none |
+| clauses_in_another_order | Medium | TestClassifyFailureReadTable/clauses_in_another_order | none |
+| field_without_a_comparison | Medium | TestClassifyFailureReadTable/field_without_a_comparison | none |
+| between_without_and | Medium | TestClassifyFailureReadTable/between_without_and | none |
+| join_without_on | Medium | TestClassifyFailureReadTable/join_without_on | none |
+| parenthesis_that_is_not_closed | Medium | TestClassifyFailureReadTable/parenthesis_that_is_not_closed | none |
+| count_without_an_argument | Medium | TestClassifyFailureReadTable/count_without_an_argument | none |
+| second_statement_after_the_first | Medium | TestClassifyFailureReadTable/second_statement_after_the_first | none |
+| describe_with_more_text | Medium | TestClassifyFailureDescribeTable/describe_with_more_text | none |
+| describe_with_a_text | Medium | TestClassifyFailureDescribeTable/describe_with_a_text | none |
+| insert_without_into | Medium | TestClassifyFailureWriteTable/insert_without_into | none |
+| insert_without_field_names | Medium | TestClassifyFailureWriteTable/insert_without_field_names | none |
+| insert_with_two_rows | Medium | TestClassifyFailureWriteTable/insert_with_two_rows | none |
+| update_without_where | Medium | TestClassifyFailureWriteTable/update_without_where | none |
+| update_with_an_expression | Medium | TestClassifyFailureWriteTable/update_with_an_expression | none |
+| delete_with_an_alias | Medium | TestClassifyFailureWriteTable/delete_with_an_alias | none |
+| text_after_a_write_statement | Medium | TestClassifyFailureWriteTable/text_after_a_write_statement | none |
+| value_without_quotes_in_insert | Medium | TestClassifyFailureWriteTable/value_without_quotes_in_insert | none |
+| like_pattern_above_the_limit | Medium | TestCheckFormsRead/like_pattern_above_the_limit | none |
+| aggregate_in_where | Medium | TestCheckFormsRead/aggregate_in_where | none |
+| subquery_inside_a_subquery | Medium | TestCheckFormsRead/subquery_inside_a_subquery | none |
+| subquery_with_two_items | Medium | TestCheckFormsRead/subquery_with_two_items | none |
+| star_inside_sum | Medium | TestCheckFormsRead/star_inside_sum | none |
+| limit_that_is_not_whole | Medium | TestCheckFormsRead/limit_that_is_not_whole | none |
+| number_is_read_as_written | Medium | TestCheckFormsRead/number_is_read_as_written | none |
+| count_of_a_number_is_read_as_written | Medium | TestCheckFormsRead/count_of_a_number_is_read_as_written | none |
+| null_after_an_ordering_operator | Medium | TestCheckFormsRead/null_after_an_ordering_operator | none |
+| null_as_a_written_value | Medium | TestCheckFormsWrite/null_as_a_written_value | none |
+| columns_and_values_differ | Medium | TestCheckFormsWrite/columns_and_values_differ | none |
+| or_in_the_where_of_a_write_statement | Medium | TestCheckFormsWrite/or_in_the_where_of_a_write_statement | none |
+| other_comparison_in_a_guard | Medium | TestCheckFormsWrite/other_comparison_in_a_guard | none |
+| long_word_is_cut | Medium | TestSyntaxMessagesRead/long_word_is_cut | none |
+| long_function_name_is_cut | Medium | TestSyntaxMessagesRead/long_function_name_is_cut | none |
+| function_name_with_another_letter | Medium | TestSyntaxMessagesRead/function_name_with_another_letter | none |
+| apostrophe_hint_in_a_message | Medium | TestSyntaxMessagesWrite/apostrophe_hint_in_a_message | none |
 
-Claims that no test verifies: the POSTCONDITION "no method reads or
-writes a file, makes a network call or reads an environment variable" is
-shown only by code review. The package imports only `strconv`,
-`strings`, `unicode` and `unicode/utf8`, and the generated files import
-nothing. The [implementation] INVARIANTS are checked by the build, not by
-tests: `check-spec` (parity), `check-generated` (no hand edits), and the
-lemongrass exit status (no conflict).
+Some INVARIANTS are tagged `[implementation]`. Each is verified by the
+build, not by a Go test:
+
+- No conflict in the grammar: the lemongrass exit status, which the
+  `generate` and `check-generated` targets use.
+- The patterns and rules match the specification: `check-spec`.
+- There is no hand-written scanner or parser: code review. There is no
+  `regexp` import, and the only callers of `lexStrict`, `lexLenient` and
+  `aqlParse` are `tokenize` and `runParser`/`canComeNext`.
+- "Step 1 keeps no copy": code review. The two checks call only
+  `utf8.ValidString` and `utf8.RuneCountInString`, and the S21 and L01
+  messages are built without the statement text.
+
+The POSTCONDITION "no method reads or writes a file, makes a network call
+or reads an environment variable" is verified by code review. The package
+imports only `strconv`, `strings`, `unicode` and `unicode/utf8`, and the
+generated files import nothing.
+
+## Closing guard
+
+At the end of the session `pcd-slice check` was run again on the same
+specification and hints. The result was "clean", exit 0, so the sources
+did not move during the session and no artifact is suspect.

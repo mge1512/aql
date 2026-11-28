@@ -1,32 +1,36 @@
-// generated from spec: libaql.spec.md sha256:2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
+// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+
+// This file is the input of re2c. It has the two tokenizers of tokenize:
+// lexStrict for the strict reading and lexLenient for the second reading.
+// Each has one rule for each row of the token table, in the order of the
+// table. Run "make generate" after a change, and commit lexer.go.
 
 package aql
 
-// This file is the input of the lexer generator re2c. It has the two
-// tokenizers of the BEHAVIOR tokenize: one rule for each row of the token
-// table, in the order of the table. The patterns come from tokens.re,
-// which is the definitions block of the specification.
-
 /*!include:re2c "unicode_categories.re" */
 
-// The kinds of the rows. A rule returns the kind of its row.
+// The rows of the token table, and the three outcomes after the rows.
 const (
 	rowNone = iota // no row fits
 	rowEnd         // no character is left
-	rowSkip
-	rowTEXT
-	rowNUMBER
-	rowQSTAR
-	rowWORD
-	rowCMP
-	rowEQ
-	rowLPAREN
-	rowRPAREN
-	rowCOMMA
-	rowSEMI
-	rowSTAR
-	rowOpen
-	rowBad
+	rowSpaces
+	rowText1
+	rowText2
+	rowDate
+	rowNumber
+	rowQstar
+	rowWord
+	rowCompare
+	rowEquals
+	rowLparen
+	rowRparen
+	rowComma
+	rowSemi
+	rowStar
+	rowOpen1
+	rowOpen2
+	rowBadDate
+	rowBadNum
 )
 
 func peek(s string, cur, lim int) byte {
@@ -36,9 +40,8 @@ func peek(s string, cur, lim int) byte {
 	return 0
 }
 
-// lexStrict finds the row for the place start, with the patterns of the
-// strict reading. It returns the kind of the row and the place after the
-// run.
+// lexStrict finds the row for the place start of s, with the patterns of
+// the strict reading. It returns the row and the place after the run.
 func lexStrict(s string, start int) (int, int) {
 	lim := len(s)
 	cur := start
@@ -55,32 +58,32 @@ func lexStrict(s string, start int) (int, int) {
 	re2c:eof = 0;
 	!include "tokens.re";
 
-	spaces           { return rowSkip, cur }
-	text_1           { return rowTEXT, cur }
-	text_2           { return rowTEXT, cur }
-	date             { return rowTEXT, cur }
-	number           { return rowNUMBER, cur }
-	qstar            { return rowQSTAR, cur }
-	word             { return rowWORD, cur }
-	compare          { return rowCMP, cur }
-	equals           { return rowEQ, cur }
-	lparen           { return rowLPAREN, cur }
-	rparen           { return rowRPAREN, cur }
-	comma            { return rowCOMMA, cur }
-	semi             { return rowSEMI, cur }
-	star             { return rowSTAR, cur }
-	open_1           { return rowOpen, cur }
-	open_2           { return rowOpen, cur }
-	bad_date         { return rowBad, cur }
-	bad_num          { return rowBad, cur }
+	spaces           { return rowSpaces, cur }
+	text_1           { return rowText1, cur }
+	text_2           { return rowText2, cur }
+	date             { return rowDate, cur }
+	number           { return rowNumber, cur }
+	qstar            { return rowQstar, cur }
+	word             { return rowWord, cur }
+	compare          { return rowCompare, cur }
+	equals           { return rowEquals, cur }
+	lparen           { return rowLparen, cur }
+	rparen           { return rowRparen, cur }
+	comma            { return rowComma, cur }
+	semi             { return rowSemi, cur }
+	star             { return rowStar, cur }
+	open_1           { return rowOpen1, cur }
+	open_2           { return rowOpen2, cur }
+	bad_date         { return rowBadDate, cur }
+	bad_num          { return rowBadNum, cur }
 	$                { return rowEnd, cur }
 	any              { return rowNone, cur }
 	*                { return rowNone, cur }
 	*/
 }
 
-// lexLenient is lexStrict with the lenient patterns of the rows text_1
-// and open_1, for the second reading.
+// lexLenient is lexStrict with the lenient patterns of the rows text_1 and
+// open_1.
 func lexLenient(s string, start int) (int, int) {
 	lim := len(s)
 	cur := start
@@ -96,24 +99,24 @@ func lexLenient(s string, start int) (int, int) {
 	re2c:yyfill:enable = 0;
 	re2c:eof = 0;
 
-	spaces           { return rowSkip, cur }
-	text_1_lenient   { return rowTEXT, cur }
-	text_2           { return rowTEXT, cur }
-	date             { return rowTEXT, cur }
-	number           { return rowNUMBER, cur }
-	qstar            { return rowQSTAR, cur }
-	word             { return rowWORD, cur }
-	compare          { return rowCMP, cur }
-	equals           { return rowEQ, cur }
-	lparen           { return rowLPAREN, cur }
-	rparen           { return rowRPAREN, cur }
-	comma            { return rowCOMMA, cur }
-	semi             { return rowSEMI, cur }
-	star             { return rowSTAR, cur }
-	open_1_lenient   { return rowOpen, cur }
-	open_2           { return rowOpen, cur }
-	bad_date         { return rowBad, cur }
-	bad_num          { return rowBad, cur }
+	spaces           { return rowSpaces, cur }
+	text_1_lenient   { return rowText1, cur }
+	text_2           { return rowText2, cur }
+	date             { return rowDate, cur }
+	number           { return rowNumber, cur }
+	qstar            { return rowQstar, cur }
+	word             { return rowWord, cur }
+	compare          { return rowCompare, cur }
+	equals           { return rowEquals, cur }
+	lparen           { return rowLparen, cur }
+	rparen           { return rowRparen, cur }
+	comma            { return rowComma, cur }
+	semi             { return rowSemi, cur }
+	star             { return rowStar, cur }
+	open_1_lenient   { return rowOpen1, cur }
+	open_2           { return rowOpen2, cur }
+	bad_date         { return rowBadDate, cur }
+	bad_num          { return rowBadNum, cur }
 	$                { return rowEnd, cur }
 	any              { return rowNone, cur }
 	*                { return rowNone, cur }

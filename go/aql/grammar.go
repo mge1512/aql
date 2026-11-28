@@ -47,7 +47,7 @@
 ** the input.  aqlParse() panics for a token number that is not a terminal
 ** symbol of the grammar.
 */
-// generated from spec: libaql.spec.md sha256:2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
+// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
 
 package aql
 /* These constants are the numbers of the terminal symbols.
@@ -114,21 +114,7 @@ const YYWILDCARD = 0
 type aqlParseTOKENTYPE = int
 type YYMINORTYPE struct {
 	yy0 aqlParseTOKENTYPE
-	yy2 *keyNode
-	yy8 []int
-	yy40 assignNode
-	yy46 []*itemNode
-	yy48 *sourceNode
-	yy51 *tailNode
-	yy54 []assignNode
-	yy55 *condNode
-	yy60 *operandNode
-	yy69 *readNode
-	yy78 *itemNode
-	yy82 []*keyNode
-	yy91 *stmtNode
-	yy93 *callNode
-	yy141 *fromNode
+	yy99 *node
 }
 const YYSTACKDEPTH = 0
 type aqlParseARGTYPE = *parseState
@@ -162,95 +148,95 @@ const _ = yy_this_template_has_no_error_symbol(0 - YYERRORSYMBOL)
 ** the tables.
 **
 *********** Begin parsing tables **********************************************/
-const YY_ACTTAB_COUNT = 254
+const YY_ACTTAB_COUNT = 253
 var yy_action = [...]YYACTIONTYPE{
- /*     0 */   275,   52,  284,   53,  333,  369,  355,   38,   11,   21,
- /*    10 */   192,  292,   43,   79,  103,  326,   64,  294,   43,   42,
- /*    20 */   355,  339,  338,  340,   30,   27,  355,   51,   50,   49,
- /*    30 */    69,  268,   48,   65,   99,  336,  338,  340,   30,   70,
- /*    40 */    99,  336,  338,  340,   30,   78,   77,  355,   11,   72,
- /*    50 */   106,   68,  235,  355,  102,  261,   41,    4,  262,   90,
- /*    60 */    96,   99,  336,  338,  340,   30,   63,   99,  336,  338,
- /*    70 */   340,   30,  355,   55,  367,    7,    3,  265,  355,   35,
- /*    80 */   293,   43,  355,  263,  264,  101,   99,  336,  338,  340,
- /*    90 */    30,  333,  100,  336,  338,  340,   30,  337,  338,  340,
- /*   100 */    30,  261,  327,   64,  262,   97,   26,   25,   24,   83,
- /*   110 */    12,  198,   29,  199,   34,   85,  286,   47,  104,  206,
- /*   120 */    54,   56,  208,  265,  256,   28,   62,  207,  105,  263,
- /*   130 */   264,  356,  198,  244,  199,   34,   33,  293,   43,   58,
- /*   140 */   288,   47,   15,  287,   47,  285,   47,   16,    6,  356,
- /*   150 */    42,   61,   36,   31,   80,   42,   27,  214,   91,  203,
- /*   160 */    74,  204,  249,   98,  350,    2,  247,   18,  232,  233,
- /*   170 */   227,   84,  349,  348,   19,  357,  343,  342,  297,   20,
- /*   180 */   368,   61,   57,   81,  290,   59,   89,   95,   60,  298,
- /*   190 */   108,  313,  107,    5,   44,   82,   45,   46,  186,    1,
- /*   200 */     6,   66,  109,   32,  110,  111,  112,   22,  113,   67,
- /*   210 */    17,   71,   14,   73,   75,   37,   76,  267,   31,  228,
- /*   220 */    80,   39,  254,   40,  212,   23,   87,  250,  215,  211,
- /*   230 */    86,   93,   13,   88,  248,   10,   92,  209,   94,  205,
- /*   240 */   281,  280,  279,  226,  278,  277,  276,  276,  276,    9,
- /*   250 */   276,  276,  276,    8,
+ /*     0 */   275,   52,  369,   51,   50,   49,   48,  284,   21,   11,
+ /*    10 */    53,  192,  355,   38,   79,  104,  206,   69,  355,  208,
+ /*    20 */    42,  350,   65,  355,  207,   55,  367,   99,  336,  338,
+ /*    30 */   340,   30,    3,   70,  339,  338,  340,   30,   99,  336,
+ /*    40 */   338,  340,   30,  355,  214,   91,   78,   77,   35,   43,
+ /*    50 */    72,  293,   68,   96,  355,  106,   84,  235,   99,  336,
+ /*    60 */   338,  340,   30,  333,   63,  355,  356,  349,   56,   99,
+ /*    70 */   336,  338,  340,   30,  355,  101,  327,   64,   11,  355,
+ /*    80 */    99,  336,  338,  340,   30,  261,   15,  348,  262,  100,
+ /*    90 */   336,  338,  340,   30,   42,  337,  338,  340,   30,  261,
+ /*   100 */    12,  198,  262,  199,   34,  102,  357,  265,    4,   27,
+ /*   110 */   343,  333,   85,  263,  264,  268,   97,   26,   25,   24,
+ /*   120 */    83,  265,   29,  103,  326,   64,    7,  263,  264,  198,
+ /*   130 */   342,  199,   34,   16,  256,   28,   62,   43,  356,  292,
+ /*   140 */    58,   42,  286,   33,   43,   43,  293,  294,   36,  288,
+ /*   150 */   287,   47,   54,   61,  285,   31,   80,   18,   47,   47,
+ /*   160 */    27,    2,   74,   47,   41,  244,  249,   90,  203,   98,
+ /*   170 */   204,  105,  247,  232,  233,   19,  297,   20,  227,  368,
+ /*   180 */     6,   57,   61,   81,  290,   59,  108,  313,  107,   89,
+ /*   190 */    95,  298,   60,    5,   82,  186,  109,   44,   45,   46,
+ /*   200 */   110,  111,    6,   32,  112,  113,    1,   66,   67,   22,
+ /*   210 */    71,   17,   14,   75,   37,   73,  267,   31,   76,  228,
+ /*   220 */    80,   39,  254,   23,  212,  250,   86,   87,  215,  211,
+ /*   230 */    93,   88,   40,   13,  209,   92,   10,  281,  280,   94,
+ /*   240 */   205,  279,  248,  226,  278,  277,  276,  276,  276,  276,
+ /*   250 */     9,  276,    8,
 }
 var yy_lookahead = [...]YYCODETYPE{
- /*     0 */    51,   52,   53,   54,   58,   87,   58,   58,    7,   60,
- /*    10 */     9,   57,   58,   12,   68,   69,   70,   57,   58,   18,
- /*    20 */    58,   73,   74,   75,   76,   10,   58,   78,   79,   80,
- /*    30 */    12,   16,   83,   71,   72,   73,   74,   75,   76,   71,
- /*    40 */    72,   73,   74,   75,   76,   44,   45,   58,    7,   48,
- /*    50 */    12,   50,   14,   58,   12,   14,   19,   15,   17,   22,
- /*    60 */    71,   72,   73,   74,   75,   76,   71,   72,   73,   74,
- /*    70 */    75,   76,   58,   81,   82,   33,   23,   36,   58,   56,
- /*    80 */    57,   58,   58,   42,   43,   71,   72,   73,   74,   75,
- /*    90 */    76,   58,   72,   73,   74,   75,   76,   73,   74,   75,
- /*   100 */    76,   14,   69,   70,   17,   37,   38,   39,   40,   41,
- /*   110 */     8,    9,   21,   11,   12,   53,   62,   63,    8,    9,
- /*   120 */    88,   77,   12,   36,   33,   34,   35,   17,   59,   42,
- /*   130 */    43,   87,    9,   16,   11,   12,   56,   57,   58,   77,
- /*   140 */    62,   63,   10,   62,   63,   62,   63,   10,   31,   87,
- /*   150 */    18,   13,   10,   15,   10,   18,   10,   12,   13,   12,
- /*   160 */    16,   14,   16,   33,   87,   23,   36,   60,   29,   30,
- /*   170 */    12,   87,   87,   87,   60,   87,   87,   87,   85,   60,
- /*   180 */    82,   13,   67,   67,   85,   12,   61,   61,   61,   85,
- /*   190 */    28,   86,   27,   26,   66,   24,   65,   64,    6,   23,
- /*   200 */    31,   12,   84,   55,   84,   84,   84,   21,   84,   18,
- /*   210 */    49,   12,   15,   47,   12,   15,   46,   12,   15,   12,
- /*   220 */    10,   25,   14,   19,   12,   32,   12,   16,   12,   12,
- /*   230 */    21,   12,   10,   20,   36,   15,   21,   12,   20,   16,
- /*   240 */     0,    0,    0,   17,    0,    0,   89,   89,   89,   25,
- /*   250 */    89,   89,   89,   32,   89,   89,   89,   89,   89,   89,
+ /*     0 */    51,   52,   84,   54,   55,   56,   57,   58,   59,    7,
+ /*    10 */    61,    9,   64,   64,   12,    8,    9,   12,   64,   12,
+ /*    20 */    18,   84,   74,   64,   17,   87,   88,   79,   80,   81,
+ /*    30 */    82,   83,   23,   74,   80,   81,   82,   83,   79,   80,
+ /*    40 */    81,   82,   83,   64,   12,   13,   44,   45,   63,   64,
+ /*    50 */    48,   66,   50,   74,   64,   12,   84,   14,   79,   80,
+ /*    60 */    81,   82,   83,   64,   74,   64,   84,   84,   86,   79,
+ /*    70 */    80,   81,   82,   83,   64,   74,   77,   78,    7,   64,
+ /*    80 */    79,   80,   81,   82,   83,   14,   10,   84,   17,   79,
+ /*    90 */    80,   81,   82,   83,   18,   80,   81,   82,   83,   14,
+ /*   100 */     8,    9,   17,   11,   12,   12,   84,   36,   15,   10,
+ /*   110 */    84,   64,   58,   42,   43,   16,   37,   38,   39,   40,
+ /*   120 */    41,   36,   21,   76,   77,   78,   33,   42,   43,    9,
+ /*   130 */    84,   11,   12,   10,   33,   34,   35,   64,   84,   66,
+ /*   140 */    86,   18,   60,   63,   64,   64,   66,   66,   10,   60,
+ /*   150 */    60,   69,   85,   13,   60,   15,   10,   59,   69,   69,
+ /*   160 */    10,   23,   16,   69,   19,   16,   16,   22,   12,   33,
+ /*   170 */    14,   67,   36,   29,   30,   59,   65,   59,   12,   88,
+ /*   180 */    31,   75,   13,   75,   65,   12,   28,   73,   27,   68,
+ /*   190 */    68,   65,   68,   26,   24,    6,   53,   72,   71,   70,
+ /*   200 */    53,   53,   31,   62,   53,   53,   23,   12,   18,   21,
+ /*   210 */    12,   49,   15,   12,   15,   47,   12,   15,   46,   12,
+ /*   220 */    10,   25,   14,   32,   12,   16,   21,   12,   12,   12,
+ /*   230 */    12,   20,   19,   10,   12,   21,   15,    0,    0,   20,
+ /*   240 */    16,    0,   36,   17,    0,    0,   89,   89,   89,   89,
+ /*   250 */    25,   89,   32,   89,   89,   89,   89,   89,   89,   89,
  /*   260 */    89,   89,   89,   89,   89,   89,   89,   89,   89,   89,
  /*   270 */    89,   89,   89,   89,   89,   89,   89,   89,   89,   89,
  /*   280 */    89,   89,   89,   89,   89,   89,   89,   89,   89,   89,
  /*   290 */    89,   89,   89,   89,   89,   89,   89,   89,   89,   89,
- /*   300 */    89,   89,   89,   89,   89,
+ /*   300 */    89,   89,   89,   89,
 }
 const YY_SHIFT_COUNT = 113
 const YY_SHIFT_MIN = 0
 const YY_SHIFT_MAX = 245
 var yy_shift_ofst = [...]uint16{
- /*     0 */     1,   42,   42,   42,   42,   42,   42,   42,   42,   38,
- /*    10 */    41,  102,  123,   38,   87,  123,  123,   18,   53,   53,
- /*    20 */    53,   53,   87,   87,   87,   87,   87,   87,   87,   87,
- /*    30 */    91,  110,  132,  137,  138,  137,   18,  158,  168,  158,
- /*    40 */   173,  173,  173,  168,  162,  165,  167,  171,  192,  192,
- /*    50 */   192,  192,  192,  254,   68,  142,   15,  144,  146,  145,
- /*    60 */    37,  147,  130,  117,  139,  169,  176,  189,  191,  186,
- /*    70 */   169,  161,  199,  197,  166,  200,  202,  170,  205,  203,
- /*    80 */   207,  210,  196,  208,  193,  211,  212,  209,  214,  213,
- /*    90 */   204,  216,  217,  215,  219,  218,  169,  220,  198,  221,
- /*   100 */   221,  169,  203,  222,  225,  223,  203,  224,  226,  240,
- /*   110 */   241,  242,  244,  245,
+ /*     0 */     2,   93,   93,   93,   93,   93,   93,   93,   93,   43,
+ /*    10 */    71,   92,  120,   43,   85,  120,  120,    5,    9,    9,
+ /*    20 */     9,    9,   85,   85,   85,   85,   85,   85,   85,   85,
+ /*    30 */   101,    7,   76,  123,  140,  123,    5,  166,  169,  166,
+ /*    40 */   173,  173,  173,  169,  158,  161,  167,  170,  189,  189,
+ /*    50 */   189,  189,  189,  253,   79,  138,   99,  146,  150,   32,
+ /*    60 */   145,  156,  136,  149,  144,  171,  183,  195,  190,  188,
+ /*    70 */   171,  162,  198,  197,  168,  199,  201,  172,  204,  202,
+ /*    80 */   207,  210,  196,  208,  191,  209,  212,  205,  215,  211,
+ /*    90 */   213,  216,  217,  214,  218,  219,  171,  221,  206,  220,
+ /*   100 */   220,  171,  202,  223,  222,  224,  202,  225,  226,  237,
+ /*   110 */   238,  241,  244,  245,
 }
 const YY_REDUCE_COUNT = 53
 const YY_REDUCE_MIN = -82
-const YY_REDUCE_MAX = 148
+const YY_REDUCE_MAX = 152
 var yy_reduce_ofst = [...]int16{
- /*     0 */   -51,  -38,  -32,  -11,   -5,   14,   20,  -52,   24,  -54,
- /*    10 */    62,   23,   80,   33,   44,  -46,  -40,   -8,   54,   78,
- /*    20 */    81,   83,  -82,   77,   84,   85,   86,   88,   89,   90,
- /*    30 */    32,   69,  107,  114,   93,  119,   98,  115,   99,  116,
- /*    40 */   125,  126,  127,  104,  105,  128,  131,  133,  118,  120,
- /*    50 */   121,  122,  124,  148,
+ /*     0 */   -51,  -52,  -41,  -21,  -10,    1,   10,  -46,   15,   47,
+ /*    10 */    54,  -15,   80,   -1,  -18,   73,   81,  -62,   82,   89,
+ /*    20 */    90,   94,  -82,  -63,  -28,  -17,    3,   22,   26,   46,
+ /*    30 */    67,  104,   98,  116,  111,  118,   91,  106,  119,  108,
+ /*    40 */   121,  122,  124,  126,  114,  125,  127,  129,  143,  147,
+ /*    50 */   148,  151,  152,  141,
 }
 var yy_default = [...]YYACTIONTYPE{
  /*     0 */   274,  274,  274,  274,  274,  274,  274,  274,  274,  274,
@@ -402,42 +388,42 @@ var yyTokenName = [...]string{
   /*   50 */ "DELETE",
   /*   51 */ "statement",
   /*   52 */ "read",
-  /*   53 */ "select",
-  /*   54 */ "first_item",
-  /*   55 */ "more_items",
-  /*   56 */ "items",
-  /*   57 */ "item",
-  /*   58 */ "call",
-  /*   59 */ "argument",
-  /*   60 */ "from",
-  /*   61 */ "source",
-  /*   62 */ "tail",
-  /*   63 */ "where_opt",
-  /*   64 */ "group_opt",
-  /*   65 */ "having_opt",
-  /*   66 */ "order_opt",
-  /*   67 */ "words",
-  /*   68 */ "keys",
-  /*   69 */ "key",
-  /*   70 */ "sort_item",
-  /*   71 */ "condition",
-  /*   72 */ "conjunction",
-  /*   73 */ "negation",
-  /*   74 */ "primary",
-  /*   75 */ "comparison",
-  /*   76 */ "operand",
-  /*   77 */ "values",
-  /*   78 */ "describe",
-  /*   79 */ "insert",
-  /*   80 */ "update",
-  /*   81 */ "assignments",
-  /*   82 */ "assignment",
-  /*   83 */ "delete",
-  /*   84 */ "end",
-  /*   85 */ "label_opt",
-  /*   86 */ "limit_opt",
-  /*   87 */ "value",
-  /*   88 */ "not_opt",
+  /*   53 */ "end",
+  /*   54 */ "describe",
+  /*   55 */ "insert",
+  /*   56 */ "update",
+  /*   57 */ "delete",
+  /*   58 */ "select",
+  /*   59 */ "from",
+  /*   60 */ "tail",
+  /*   61 */ "first_item",
+  /*   62 */ "more_items",
+  /*   63 */ "items",
+  /*   64 */ "call",
+  /*   65 */ "label_opt",
+  /*   66 */ "item",
+  /*   67 */ "argument",
+  /*   68 */ "source",
+  /*   69 */ "where_opt",
+  /*   70 */ "group_opt",
+  /*   71 */ "having_opt",
+  /*   72 */ "order_opt",
+  /*   73 */ "limit_opt",
+  /*   74 */ "condition",
+  /*   75 */ "words",
+  /*   76 */ "keys",
+  /*   77 */ "key",
+  /*   78 */ "sort_item",
+  /*   79 */ "conjunction",
+  /*   80 */ "negation",
+  /*   81 */ "primary",
+  /*   82 */ "comparison",
+  /*   83 */ "operand",
+  /*   84 */ "value",
+  /*   85 */ "not_opt",
+  /*   86 */ "values",
+  /*   87 */ "assignments",
+  /*   88 */ "assignment",
 }
 
 /* For tracing reduce actions, the names of all rules are required.
@@ -686,95 +672,95 @@ var yyRuleInfoLhs = [...]YYCODETYPE{
     51,  /* (2) statement ::= insert end */
     51,  /* (3) statement ::= update end */
     51,  /* (4) statement ::= delete end */
-    84,  /* (5) end ::= */
-    84,  /* (6) end ::= SEMI */
+    53,  /* (5) end ::= */
+    53,  /* (6) end ::= SEMI */
     52,  /* (7) read ::= select */
     52,  /* (8) read ::= from tail */
     52,  /* (9) read ::= first_item more_items from tail */
-    53,  /* (10) select ::= SELECT items from tail */
-    53,  /* (11) select ::= SELECT DISTINCT items from tail */
-    54,  /* (12) first_item ::= STAR */
-    54,  /* (13) first_item ::= call label_opt */
-    55,  /* (14) more_items ::= */
-    55,  /* (15) more_items ::= more_items COMMA item */
-    56,  /* (16) items ::= item */
-    56,  /* (17) items ::= items COMMA item */
-    57,  /* (18) item ::= STAR */
-    57,  /* (19) item ::= QSTAR */
-    57,  /* (20) item ::= WORD label_opt */
-    57,  /* (21) item ::= call label_opt */
-    85,  /* (22) label_opt ::= */
-    85,  /* (23) label_opt ::= AS WORD */
-    85,  /* (24) label_opt ::= AS TEXT */
-    58,  /* (25) call ::= WORD LPAREN argument RPAREN */
-    59,  /* (26) argument ::= STAR */
-    59,  /* (27) argument ::= NUMBER */
-    59,  /* (28) argument ::= WORD */
-    59,  /* (29) argument ::= DISTINCT WORD */
-    60,  /* (30) from ::= FROM source */
-    60,  /* (31) from ::= FROM source JOIN source ON WORD EQ WORD */
-    60,  /* (32) from ::= FROM source INNER JOIN source ON WORD EQ WORD */
-    61,  /* (33) source ::= WORD */
-    61,  /* (34) source ::= WORD WORD */
-    61,  /* (35) source ::= WORD AS WORD */
-    62,  /* (36) tail ::= where_opt group_opt having_opt order_opt limit_opt */
-    63,  /* (37) where_opt ::= */
-    63,  /* (38) where_opt ::= WHERE condition */
-    64,  /* (39) group_opt ::= */
-    64,  /* (40) group_opt ::= GROUP BY words */
-    65,  /* (41) having_opt ::= */
-    65,  /* (42) having_opt ::= HAVING condition */
-    66,  /* (43) order_opt ::= */
-    66,  /* (44) order_opt ::= ORDER BY keys */
-    86,  /* (45) limit_opt ::= */
-    86,  /* (46) limit_opt ::= LIMIT NUMBER */
-    67,  /* (47) words ::= WORD */
-    67,  /* (48) words ::= words COMMA WORD */
-    68,  /* (49) keys ::= key */
-    68,  /* (50) keys ::= keys COMMA key */
-    69,  /* (51) key ::= sort_item */
-    69,  /* (52) key ::= sort_item ASC */
-    69,  /* (53) key ::= sort_item DESC */
-    70,  /* (54) sort_item ::= WORD */
-    70,  /* (55) sort_item ::= TEXT */
-    70,  /* (56) sort_item ::= call */
-    71,  /* (57) condition ::= conjunction */
-    71,  /* (58) condition ::= condition OR conjunction */
-    72,  /* (59) conjunction ::= negation */
-    72,  /* (60) conjunction ::= conjunction AND negation */
-    73,  /* (61) negation ::= primary */
-    73,  /* (62) negation ::= NOT negation */
-    74,  /* (63) primary ::= comparison */
-    74,  /* (64) primary ::= LPAREN condition RPAREN */
-    75,  /* (65) comparison ::= operand EQ value */
-    75,  /* (66) comparison ::= operand CMP value */
-    75,  /* (67) comparison ::= operand IS NULL */
-    75,  /* (68) comparison ::= operand IS NOT NULL */
-    75,  /* (69) comparison ::= operand not_opt IN LPAREN values RPAREN */
-    75,  /* (70) comparison ::= operand not_opt IN LPAREN select RPAREN */
-    75,  /* (71) comparison ::= operand not_opt CONTAINS value */
-    75,  /* (72) comparison ::= operand not_opt LIKE value */
-    75,  /* (73) comparison ::= operand not_opt BETWEEN value AND value */
-    75,  /* (74) comparison ::= operand not_opt MATCH TEXT */
-    88,  /* (75) not_opt ::= */
-    88,  /* (76) not_opt ::= NOT */
-    76,  /* (77) operand ::= WORD */
-    76,  /* (78) operand ::= call */
-    77,  /* (79) values ::= value */
-    77,  /* (80) values ::= values COMMA value */
-    87,  /* (81) value ::= TEXT */
-    87,  /* (82) value ::= NUMBER */
-    87,  /* (83) value ::= TRUE */
-    87,  /* (84) value ::= FALSE */
-    87,  /* (85) value ::= NULL */
-    78,  /* (86) describe ::= DESCRIBE */
-    78,  /* (87) describe ::= DESCRIBE WORD */
-    79,  /* (88) insert ::= INSERT INTO WORD LPAREN words RPAREN VALUES LPAREN values RPAREN */
-    80,  /* (89) update ::= UPDATE WORD SET assignments WHERE condition */
-    81,  /* (90) assignments ::= assignment */
-    81,  /* (91) assignments ::= assignments COMMA assignment */
-    82,  /* (92) assignment ::= WORD EQ value */
-    83,  /* (93) delete ::= DELETE FROM WORD WHERE condition */
+    58,  /* (10) select ::= SELECT items from tail */
+    58,  /* (11) select ::= SELECT DISTINCT items from tail */
+    61,  /* (12) first_item ::= STAR */
+    61,  /* (13) first_item ::= call label_opt */
+    62,  /* (14) more_items ::= */
+    62,  /* (15) more_items ::= more_items COMMA item */
+    63,  /* (16) items ::= item */
+    63,  /* (17) items ::= items COMMA item */
+    66,  /* (18) item ::= STAR */
+    66,  /* (19) item ::= QSTAR */
+    66,  /* (20) item ::= WORD label_opt */
+    66,  /* (21) item ::= call label_opt */
+    65,  /* (22) label_opt ::= */
+    65,  /* (23) label_opt ::= AS WORD */
+    65,  /* (24) label_opt ::= AS TEXT */
+    64,  /* (25) call ::= WORD LPAREN argument RPAREN */
+    67,  /* (26) argument ::= STAR */
+    67,  /* (27) argument ::= NUMBER */
+    67,  /* (28) argument ::= WORD */
+    67,  /* (29) argument ::= DISTINCT WORD */
+    59,  /* (30) from ::= FROM source */
+    59,  /* (31) from ::= FROM source JOIN source ON WORD EQ WORD */
+    59,  /* (32) from ::= FROM source INNER JOIN source ON WORD EQ WORD */
+    68,  /* (33) source ::= WORD */
+    68,  /* (34) source ::= WORD WORD */
+    68,  /* (35) source ::= WORD AS WORD */
+    60,  /* (36) tail ::= where_opt group_opt having_opt order_opt limit_opt */
+    69,  /* (37) where_opt ::= */
+    69,  /* (38) where_opt ::= WHERE condition */
+    70,  /* (39) group_opt ::= */
+    70,  /* (40) group_opt ::= GROUP BY words */
+    71,  /* (41) having_opt ::= */
+    71,  /* (42) having_opt ::= HAVING condition */
+    72,  /* (43) order_opt ::= */
+    72,  /* (44) order_opt ::= ORDER BY keys */
+    73,  /* (45) limit_opt ::= */
+    73,  /* (46) limit_opt ::= LIMIT NUMBER */
+    75,  /* (47) words ::= WORD */
+    75,  /* (48) words ::= words COMMA WORD */
+    76,  /* (49) keys ::= key */
+    76,  /* (50) keys ::= keys COMMA key */
+    77,  /* (51) key ::= sort_item */
+    77,  /* (52) key ::= sort_item ASC */
+    77,  /* (53) key ::= sort_item DESC */
+    78,  /* (54) sort_item ::= WORD */
+    78,  /* (55) sort_item ::= TEXT */
+    78,  /* (56) sort_item ::= call */
+    74,  /* (57) condition ::= conjunction */
+    74,  /* (58) condition ::= condition OR conjunction */
+    79,  /* (59) conjunction ::= negation */
+    79,  /* (60) conjunction ::= conjunction AND negation */
+    80,  /* (61) negation ::= primary */
+    80,  /* (62) negation ::= NOT negation */
+    81,  /* (63) primary ::= comparison */
+    81,  /* (64) primary ::= LPAREN condition RPAREN */
+    82,  /* (65) comparison ::= operand EQ value */
+    82,  /* (66) comparison ::= operand CMP value */
+    82,  /* (67) comparison ::= operand IS NULL */
+    82,  /* (68) comparison ::= operand IS NOT NULL */
+    82,  /* (69) comparison ::= operand not_opt IN LPAREN values RPAREN */
+    82,  /* (70) comparison ::= operand not_opt IN LPAREN select RPAREN */
+    82,  /* (71) comparison ::= operand not_opt CONTAINS value */
+    82,  /* (72) comparison ::= operand not_opt LIKE value */
+    82,  /* (73) comparison ::= operand not_opt BETWEEN value AND value */
+    82,  /* (74) comparison ::= operand not_opt MATCH TEXT */
+    85,  /* (75) not_opt ::= */
+    85,  /* (76) not_opt ::= NOT */
+    83,  /* (77) operand ::= WORD */
+    83,  /* (78) operand ::= call */
+    86,  /* (79) values ::= value */
+    86,  /* (80) values ::= values COMMA value */
+    84,  /* (81) value ::= TEXT */
+    84,  /* (82) value ::= NUMBER */
+    84,  /* (83) value ::= TRUE */
+    84,  /* (84) value ::= FALSE */
+    84,  /* (85) value ::= NULL */
+    54,  /* (86) describe ::= DESCRIBE */
+    54,  /* (87) describe ::= DESCRIBE WORD */
+    55,  /* (88) insert ::= INSERT INTO WORD LPAREN words RPAREN VALUES LPAREN values RPAREN */
+    56,  /* (89) update ::= UPDATE WORD SET assignments WHERE condition */
+    87,  /* (90) assignments ::= assignment */
+    87,  /* (91) assignments ::= assignments COMMA assignment */
+    88,  /* (92) assignment ::= WORD EQ value */
+    57,  /* (93) delete ::= DELETE FROM WORD WHERE condition */
 }
 
 /* For rule J, yyRuleInfoNRhs[J] contains the negative of the number
@@ -909,716 +895,682 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	 */
 	/********** Begin reduce actions **********************************************/
 	case 0 /* statement ::= read end */:
-{	var A *stmtNode
-	R := yypParser.yystack[yysp+(-1)].minor.yy69
+{	R := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = R
-{ A = &stmtNode{kind: KindSelect, read: R}; yyarg.root = A }
-	yypParser.yystack[yysp+(-1)].minor.yy91 = A
+{ yyarg.root = R }
 }
 	case 1 /* statement ::= describe end */,
 		4 /* statement ::= delete end */:
-{	var A *stmtNode
-	D := yypParser.yystack[yysp+(-1)].minor.yy91
+{	D := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = D
-{ A = D; yyarg.root = A }
-	yypParser.yystack[yysp+(-1)].minor.yy91 = A
+{ yyarg.root = D }
 }
 	case 2 /* statement ::= insert end */:
-{	var A *stmtNode
-	I := yypParser.yystack[yysp+(-1)].minor.yy91
+{	I := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = I
-{ A = I; yyarg.root = A }
-	yypParser.yystack[yysp+(-1)].minor.yy91 = A
+{ yyarg.root = I }
 }
 	case 3 /* statement ::= update end */:
-{	var A *stmtNode
-	U := yypParser.yystack[yysp+(-1)].minor.yy91
+{	U := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = U
-{ A = U; yyarg.root = A }
-	yypParser.yystack[yysp+(-1)].minor.yy91 = A
+{ yyarg.root = U }
 }
 	case 5 /* end ::= */,
 		22 /* label_opt ::= */,
+		37 /* where_opt ::= */,
+		39 /* group_opt ::= */,
+		41 /* having_opt ::= */,
+		43 /* order_opt ::= */,
 		45 /* limit_opt ::= */,
 		75 /* not_opt ::= */:
-{	var A int
-{ A = -1 }
-	yypParser.yystack[yysp+(1)].minor.yy0 = A
+{	var A *node
+{ A = nil }
+	yypParser.yystack[yysp+(1)].minor.yy99 = A
 }
 	case 6 /* end ::= SEMI */:
-{	var A int
-	S := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = S
-{ A = S }
-	yypParser.yystack[yysp+(0)].minor.yy0 = A
+{	var A *node
+{ A = nil }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 7 /* read ::= select */:
-{	var A *readNode
-	S := yypParser.yystack[yysp+(0)].minor.yy69
+{	var A *node
+	S := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = S
 { A = S }
-	yypParser.yystack[yysp+(0)].minor.yy69 = A
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 8 /* read ::= from tail */:
-{	var A *readNode
-	F := yypParser.yystack[yysp+(-1)].minor.yy141
+{	var A *node
+	F := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = F
-	T := yypParser.yystack[yysp+(0)].minor.yy51
+	T := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = T
-{ A = &readNode{sel: -1, from: F, tail: T} }
-	yypParser.yystack[yysp+(-1)].minor.yy69 = A
+{ A = newRead(-1, false, nil, F, T) }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 9 /* read ::= first_item more_items from tail */:
-{	var A *readNode
-	I := yypParser.yystack[yysp+(-3)].minor.yy78
+{	var A *node
+	I := yypParser.yystack[yysp+(-3)].minor.yy99
 	_ = I
-	M := yypParser.yystack[yysp+(-2)].minor.yy46
+	M := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = M
-	F := yypParser.yystack[yysp+(-1)].minor.yy141
+	F := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = F
-	T := yypParser.yystack[yysp+(0)].minor.yy51
+	T := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = T
-{ A = &readNode{sel: -1, items: append([]*itemNode{I}, M...), from: F, tail: T} }
-	yypParser.yystack[yysp+(-3)].minor.yy69 = A
+{ A = newRead(-1, false, prepend(I, M), F, T) }
+	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 10 /* select ::= SELECT items from tail */:
-{	var A *readNode
+{	var A *node
 	S := yypParser.yystack[yysp+(-3)].minor.yy0
 	_ = S
-	I := yypParser.yystack[yysp+(-2)].minor.yy46
+	I := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = I
-	F := yypParser.yystack[yysp+(-1)].minor.yy141
+	F := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = F
-	T := yypParser.yystack[yysp+(0)].minor.yy51
+	T := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = T
-{ A = &readNode{sel: S, items: I, from: F, tail: T} }
-	yypParser.yystack[yysp+(-3)].minor.yy69 = A
+{ A = newRead(S, false, I, F, T) }
+	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 11 /* select ::= SELECT DISTINCT items from tail */:
-{	var A *readNode
+{	var A *node
 	S := yypParser.yystack[yysp+(-4)].minor.yy0
 	_ = S
-	I := yypParser.yystack[yysp+(-2)].minor.yy46
+	I := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = I
-	F := yypParser.yystack[yysp+(-1)].minor.yy141
+	F := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = F
-	T := yypParser.yystack[yysp+(0)].minor.yy51
+	T := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = T
-{ A = &readNode{sel: S, distinct: true, items: I, from: F, tail: T} }
-	yypParser.yystack[yysp+(-4)].minor.yy69 = A
+{ A = newRead(S, true, I, F, T) }
+	yypParser.yystack[yysp+(-4)].minor.yy99 = A
 }
 	case 12 /* first_item ::= STAR */,
 		18 /* item ::= STAR */:
-{	var A *itemNode
+{	var A *node
 	S := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = S
-{ A = &itemNode{kind: itemStar, tok: S, label: -1} }
-	yypParser.yystack[yysp+(0)].minor.yy78 = A
+{ A = leaf(opStar, S) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 13 /* first_item ::= call label_opt */,
 		21 /* item ::= call label_opt */:
-{	var A *itemNode
-	C := yypParser.yystack[yysp+(-1)].minor.yy93
+{	var A *node
+	C := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = C
-	L := yypParser.yystack[yysp+(0)].minor.yy0
+	L := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = L
-{ A = &itemNode{kind: itemCall, tok: C.fn, call: C, label: L} }
-	yypParser.yystack[yysp+(-1)].minor.yy78 = A
+{ A = &node{op: opItem, tok: -1, kids: []*node{C, L}} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 14 /* more_items ::= */:
-{	var A []*itemNode
-{ A = nil }
-	yypParser.yystack[yysp+(1)].minor.yy46 = A
+{	var A *node
+{ A = &node{op: opList, tok: -1} }
+	yypParser.yystack[yysp+(1)].minor.yy99 = A
 }
-	case 15 /* more_items ::= more_items COMMA item */:
-{	var A []*itemNode
-	M := yypParser.yystack[yysp+(-2)].minor.yy46
-	_ = M
-	I := yypParser.yystack[yysp+(0)].minor.yy78
+	case 15 /* more_items ::= more_items COMMA item */,
+		17 /* items ::= items COMMA item */:
+{	var A *node
+	L := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = L
+	I := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = I
-{ A = append(M, I) }
-	yypParser.yystack[yysp+(-2)].minor.yy46 = A
+{ A = appendKid(L, I) }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 16 /* items ::= item */:
-{	var A []*itemNode
-	I := yypParser.yystack[yysp+(0)].minor.yy78
+{	var A *node
+	I := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = I
-{ A = []*itemNode{I} }
-	yypParser.yystack[yysp+(0)].minor.yy46 = A
-}
-	case 17 /* items ::= items COMMA item */:
-{	var A []*itemNode
-	L := yypParser.yystack[yysp+(-2)].minor.yy46
-	_ = L
-	I := yypParser.yystack[yysp+(0)].minor.yy78
-	_ = I
-{ A = append(L, I) }
-	yypParser.yystack[yysp+(-2)].minor.yy46 = A
+{ A = &node{op: opList, tok: -1, kids: []*node{I}} }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 19 /* item ::= QSTAR */:
-{	var A *itemNode
+{	var A *node
 	Q := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = Q
-{ A = &itemNode{kind: itemQStar, tok: Q, label: -1} }
-	yypParser.yystack[yysp+(0)].minor.yy78 = A
+{ A = leaf(opQstar, Q) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 20 /* item ::= WORD label_opt */:
-{	var A *itemNode
+{	var A *node
+	W := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = W
+	L := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = L
+{ A = &node{op: opItem, tok: -1, kids: []*node{leaf(opWord, W), L}} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
+}
+	case 23 /* label_opt ::= AS WORD */:
+{	var A *node
+	W := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = W
+{ A = leaf(opLabelWord, W) }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
+}
+	case 24 /* label_opt ::= AS TEXT */:
+{	var A *node
+	T := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = T
+{ A = leaf(opLabelText, T) }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
+}
+	case 25 /* call ::= WORD LPAREN argument RPAREN */:
+{	var A *node
+	W := yypParser.yystack[yysp+(-3)].minor.yy0
+	_ = W
+	G := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = G
+{ A = &node{op: opCall, tok: W, kids: []*node{G}} }
+	yypParser.yystack[yysp+(-3)].minor.yy99 = A
+}
+	case 26 /* argument ::= STAR */:
+{	var A *node
+	S := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = S
+{ A = leaf(opArgStar, S) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 27 /* argument ::= NUMBER */:
+{	var A *node
+	N := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = N
+{ A = leaf(opArgNumber, N) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 28 /* argument ::= WORD */:
+{	var A *node
+	W := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = W
+{ A = leaf(opArgWord, W) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 29 /* argument ::= DISTINCT WORD */:
+{	var A *node
+	W := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = W
+{ A = leaf(opArgDistinct, W) }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
+}
+	case 30 /* from ::= FROM source */:
+{	var A *node
+	S := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = S
+{ A = &node{op: opFrom, tok: -1, kids: []*node{S}} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
+}
+	case 31 /* from ::= FROM source JOIN source ON WORD EQ WORD */:
+{	var A *node
+	S := yypParser.yystack[yysp+(-6)].minor.yy99
+	_ = S
+	J := yypParser.yystack[yysp+(-4)].minor.yy99
+	_ = J
+	L := yypParser.yystack[yysp+(-2)].minor.yy0
+	_ = L
+	R := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = R
+{ A = &node{op: opFrom, tok: L, tok2: R, kids: []*node{S, J}} }
+	yypParser.yystack[yysp+(-7)].minor.yy99 = A
+}
+	case 32 /* from ::= FROM source INNER JOIN source ON WORD EQ WORD */:
+{	var A *node
+	S := yypParser.yystack[yysp+(-7)].minor.yy99
+	_ = S
+	J := yypParser.yystack[yysp+(-4)].minor.yy99
+	_ = J
+	L := yypParser.yystack[yysp+(-2)].minor.yy0
+	_ = L
+	R := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = R
+{ A = &node{op: opFrom, tok: L, tok2: R, kids: []*node{S, J}} }
+	yypParser.yystack[yysp+(-8)].minor.yy99 = A
+}
+	case 33 /* source ::= WORD */:
+{	var A *node
+	W := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = W
+{ A = &node{op: opSource, tok: W, tok2: -1} }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 34 /* source ::= WORD WORD */:
+{	var A *node
 	W := yypParser.yystack[yysp+(-1)].minor.yy0
 	_ = W
 	L := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = L
-{ A = &itemNode{kind: itemWord, tok: W, label: L} }
-	yypParser.yystack[yysp+(-1)].minor.yy78 = A
-}
-	case 23 /* label_opt ::= AS WORD */:
-{	var A int
-	W := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = W
-{ A = W }
-	yypParser.yystack[yysp+(-1)].minor.yy0 = A
-}
-	case 24 /* label_opt ::= AS TEXT */:
-{	var A int
-	T := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = T
-{ A = T }
-	yypParser.yystack[yysp+(-1)].minor.yy0 = A
-}
-	case 25 /* call ::= WORD LPAREN argument RPAREN */:
-{	var A *callNode
-	W := yypParser.yystack[yysp+(-3)].minor.yy0
-	_ = W
-	L := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = L
-	G := yypParser.yystack[yysp+(-1)].minor.yy93
-	_ = G
-{ A = G; A.fn = W; A.lparen = L }
-	yypParser.yystack[yysp+(-3)].minor.yy93 = A
-}
-	case 26 /* argument ::= STAR */:
-{	var A *callNode
-	S := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = S
-{ A = &callNode{argKind: argStar, arg: S} }
-	yypParser.yystack[yysp+(0)].minor.yy93 = A
-}
-	case 27 /* argument ::= NUMBER */:
-{	var A *callNode
-	N := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = N
-{ A = &callNode{argKind: argNumber, arg: N} }
-	yypParser.yystack[yysp+(0)].minor.yy93 = A
-}
-	case 28 /* argument ::= WORD */:
-{	var A *callNode
-	W := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = W
-{ A = &callNode{argKind: argWord, arg: W} }
-	yypParser.yystack[yysp+(0)].minor.yy93 = A
-}
-	case 29 /* argument ::= DISTINCT WORD */:
-{	var A *callNode
-	W := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = W
-{ A = &callNode{argKind: argWord, arg: W, distinct: true} }
-	yypParser.yystack[yysp+(-1)].minor.yy93 = A
-}
-	case 30 /* from ::= FROM source */:
-{	var A *fromNode
-	S := yypParser.yystack[yysp+(0)].minor.yy48
-	_ = S
-{ A = &fromNode{src: S, join: -1} }
-	yypParser.yystack[yysp+(-1)].minor.yy141 = A
-}
-	case 31 /* from ::= FROM source JOIN source ON WORD EQ WORD */:
-{	var A *fromNode
-	S := yypParser.yystack[yysp+(-6)].minor.yy48
-	_ = S
-	J := yypParser.yystack[yysp+(-5)].minor.yy0
-	_ = J
-	T := yypParser.yystack[yysp+(-4)].minor.yy48
-	_ = T
-	L := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = L
-	R := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = R
-{ A = &fromNode{src: S, join: J, other: T, left: L, right: R} }
-	yypParser.yystack[yysp+(-7)].minor.yy141 = A
-}
-	case 32 /* from ::= FROM source INNER JOIN source ON WORD EQ WORD */:
-{	var A *fromNode
-	S := yypParser.yystack[yysp+(-7)].minor.yy48
-	_ = S
-	J := yypParser.yystack[yysp+(-6)].minor.yy0
-	_ = J
-	T := yypParser.yystack[yysp+(-4)].minor.yy48
-	_ = T
-	L := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = L
-	R := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = R
-{ A = &fromNode{src: S, join: J, other: T, left: L, right: R} }
-	yypParser.yystack[yysp+(-8)].minor.yy141 = A
-}
-	case 33 /* source ::= WORD */:
-{	var A *sourceNode
-	E := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = E
-{ A = &sourceNode{entity: E, alias: -1} }
-	yypParser.yystack[yysp+(0)].minor.yy48 = A
-}
-	case 34 /* source ::= WORD WORD */:
-{	var A *sourceNode
-	E := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = E
-	L := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = L
-{ A = &sourceNode{entity: E, alias: L} }
-	yypParser.yystack[yysp+(-1)].minor.yy48 = A
+{ A = &node{op: opSource, tok: W, tok2: L} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 35 /* source ::= WORD AS WORD */:
-{	var A *sourceNode
-	E := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = E
+{	var A *node
+	W := yypParser.yystack[yysp+(-2)].minor.yy0
+	_ = W
 	L := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = L
-{ A = &sourceNode{entity: E, alias: L} }
-	yypParser.yystack[yysp+(-2)].minor.yy48 = A
+{ A = &node{op: opSource, tok: W, tok2: L} }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 36 /* tail ::= where_opt group_opt having_opt order_opt limit_opt */:
-{	var A *tailNode
-	W := yypParser.yystack[yysp+(-4)].minor.yy55
+{	var A *node
+	W := yypParser.yystack[yysp+(-4)].minor.yy99
 	_ = W
-	G := yypParser.yystack[yysp+(-3)].minor.yy8
+	G := yypParser.yystack[yysp+(-3)].minor.yy99
 	_ = G
-	H := yypParser.yystack[yysp+(-2)].minor.yy55
+	H := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = H
-	O := yypParser.yystack[yysp+(-1)].minor.yy82
+	O := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = O
-	L := yypParser.yystack[yysp+(0)].minor.yy0
+	L := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = L
-{ A = &tailNode{where: W, group: G, having: H, order: O, limit: L} }
-	yypParser.yystack[yysp+(-4)].minor.yy51 = A
+{ A = &node{op: opTail, tok: -1, kids: []*node{W, G, H, O, L}} }
+	yypParser.yystack[yysp+(-4)].minor.yy99 = A
 }
-	case 37 /* where_opt ::= */,
-		41 /* having_opt ::= */:
-{	var A *condNode
-{ A = nil }
-	yypParser.yystack[yysp+(1)].minor.yy55 = A
-}
-	case 38 /* where_opt ::= WHERE condition */,
-		42 /* having_opt ::= HAVING condition */:
-{	var A *condNode
-	C := yypParser.yystack[yysp+(0)].minor.yy55
+	case 38 /* where_opt ::= WHERE condition */:
+{	var A *node
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	C := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = C
-{ A = C }
-	yypParser.yystack[yysp+(-1)].minor.yy55 = A
-}
-	case 39 /* group_opt ::= */:
-{	var A []int
-{ A = nil }
-	yypParser.yystack[yysp+(1)].minor.yy8 = A
+{ A = &node{op: opWhere, tok: K, kids: []*node{C}} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 40 /* group_opt ::= GROUP BY words */:
-{	var A []int
-	W := yypParser.yystack[yysp+(0)].minor.yy8
+{	var A *node
+	W := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = W
 { A = W }
-	yypParser.yystack[yysp+(-2)].minor.yy8 = A
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
-	case 43 /* order_opt ::= */:
-{	var A []*keyNode
-{ A = nil }
-	yypParser.yystack[yysp+(1)].minor.yy82 = A
-}
-	case 44 /* order_opt ::= ORDER BY keys */:
-{	var A []*keyNode
-	K := yypParser.yystack[yysp+(0)].minor.yy82
-	_ = K
-{ A = K }
-	yypParser.yystack[yysp+(-2)].minor.yy82 = A
-}
-	case 46 /* limit_opt ::= LIMIT NUMBER */:
-{	var A int
-	N := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = N
-{ A = N }
-	yypParser.yystack[yysp+(-1)].minor.yy0 = A
-}
-	case 47 /* words ::= WORD */:
-{	var A []int
-	W := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = W
-{ A = []int{W} }
-	yypParser.yystack[yysp+(0)].minor.yy8 = A
-}
-	case 48 /* words ::= words COMMA WORD */:
-{	var A []int
-	L := yypParser.yystack[yysp+(-2)].minor.yy8
-	_ = L
-	W := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = W
-{ A = append(L, W) }
-	yypParser.yystack[yysp+(-2)].minor.yy8 = A
-}
-	case 49 /* keys ::= key */:
-{	var A []*keyNode
-	K := yypParser.yystack[yysp+(0)].minor.yy2
-	_ = K
-{ A = []*keyNode{K} }
-	yypParser.yystack[yysp+(0)].minor.yy82 = A
-}
-	case 50 /* keys ::= keys COMMA key */:
-{	var A []*keyNode
-	L := yypParser.yystack[yysp+(-2)].minor.yy82
-	_ = L
-	K := yypParser.yystack[yysp+(0)].minor.yy2
-	_ = K
-{ A = append(L, K) }
-	yypParser.yystack[yysp+(-2)].minor.yy82 = A
-}
-	case 51 /* key ::= sort_item */:
-{	var A *keyNode
-	S := yypParser.yystack[yysp+(0)].minor.yy2
-	_ = S
-{ A = S }
-	yypParser.yystack[yysp+(0)].minor.yy2 = A
-}
-	case 52 /* key ::= sort_item ASC */:
-{	var A *keyNode
-	S := yypParser.yystack[yysp+(-1)].minor.yy2
-	_ = S
-{ A = S }
-	yypParser.yystack[yysp+(-1)].minor.yy2 = A
-}
-	case 53 /* key ::= sort_item DESC */:
-{	var A *keyNode
-	S := yypParser.yystack[yysp+(-1)].minor.yy2
-	_ = S
-{ A = S; A.desc = true }
-	yypParser.yystack[yysp+(-1)].minor.yy2 = A
-}
-	case 54 /* sort_item ::= WORD */:
-{	var A *keyNode
-	W := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = W
-{ A = &keyNode{kind: keyWord, tok: W} }
-	yypParser.yystack[yysp+(0)].minor.yy2 = A
-}
-	case 55 /* sort_item ::= TEXT */:
-{	var A *keyNode
-	T := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = T
-{ A = &keyNode{kind: keyText, tok: T} }
-	yypParser.yystack[yysp+(0)].minor.yy2 = A
-}
-	case 56 /* sort_item ::= call */:
-{	var A *keyNode
-	C := yypParser.yystack[yysp+(0)].minor.yy93
-	_ = C
-{ A = &keyNode{kind: keyCall, tok: C.fn, call: C} }
-	yypParser.yystack[yysp+(0)].minor.yy2 = A
-}
-	case 57 /* condition ::= conjunction */,
-		63 /* primary ::= comparison */:
-{	var A *condNode
-	C := yypParser.yystack[yysp+(0)].minor.yy55
+	case 42 /* having_opt ::= HAVING condition */:
+{	var A *node
+	C := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = C
 { A = C }
-	yypParser.yystack[yysp+(0)].minor.yy55 = A
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
-	case 58 /* condition ::= condition OR conjunction */:
-{	var A *condNode
-	L := yypParser.yystack[yysp+(-2)].minor.yy55
-	_ = L
-	R := yypParser.yystack[yysp+(0)].minor.yy55
-	_ = R
-{ A = joinCond(condOr, L, R) }
-	yypParser.yystack[yysp+(-2)].minor.yy55 = A
+	case 44 /* order_opt ::= ORDER BY keys */:
+{	var A *node
+	K := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = K
+{ A = K }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
-	case 59 /* conjunction ::= negation */:
-{	var A *condNode
-	N := yypParser.yystack[yysp+(0)].minor.yy55
-	_ = N
-{ A = N }
-	yypParser.yystack[yysp+(0)].minor.yy55 = A
-}
-	case 60 /* conjunction ::= conjunction AND negation */:
-{	var A *condNode
-	L := yypParser.yystack[yysp+(-2)].minor.yy55
-	_ = L
-	R := yypParser.yystack[yysp+(0)].minor.yy55
-	_ = R
-{ A = joinCond(condAnd, L, R) }
-	yypParser.yystack[yysp+(-2)].minor.yy55 = A
-}
-	case 61 /* negation ::= primary */:
-{	var A *condNode
-	P := yypParser.yystack[yysp+(0)].minor.yy55
-	_ = P
-{ A = P }
-	yypParser.yystack[yysp+(0)].minor.yy55 = A
-}
-	case 62 /* negation ::= NOT negation */:
-{	var A *condNode
-	N := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = N
-	M := yypParser.yystack[yysp+(0)].minor.yy55
-	_ = M
-{ A = &condNode{op: condNot, tok: N, kids: []*condNode{M}} }
-	yypParser.yystack[yysp+(-1)].minor.yy55 = A
-}
-	case 64 /* primary ::= LPAREN condition RPAREN */:
-{	var A *condNode
-	C := yypParser.yystack[yysp+(-1)].minor.yy55
-	_ = C
-{ A = C; A.paren = true }
-	yypParser.yystack[yysp+(-2)].minor.yy55 = A
-}
-	case 65 /* comparison ::= operand EQ value */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-2)].minor.yy60
-	_ = O
-	E := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = E
-	V := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = V
-{ A = cmpCond(O, formEq, E, -1, V) }
-	yypParser.yystack[yysp+(-2)].minor.yy55 = A
-}
-	case 66 /* comparison ::= operand CMP value */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-2)].minor.yy60
-	_ = O
-	E := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = E
-	V := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = V
-{ A = cmpCond(O, formCmp, E, -1, V) }
-	yypParser.yystack[yysp+(-2)].minor.yy55 = A
-}
-	case 67 /* comparison ::= operand IS NULL */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-2)].minor.yy60
-	_ = O
-	E := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = E
-{ A = cmpCond(O, formIsNull, E, -1) }
-	yypParser.yystack[yysp+(-2)].minor.yy55 = A
-}
-	case 68 /* comparison ::= operand IS NOT NULL */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-3)].minor.yy60
-	_ = O
-	E := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = E
-{ A = cmpCond(O, formIsNotNull, E, -1) }
-	yypParser.yystack[yysp+(-3)].minor.yy55 = A
-}
-	case 69 /* comparison ::= operand not_opt IN LPAREN values RPAREN */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-5)].minor.yy60
-	_ = O
-	N := yypParser.yystack[yysp+(-4)].minor.yy0
-	_ = N
-	E := yypParser.yystack[yysp+(-3)].minor.yy0
-	_ = E
-	V := yypParser.yystack[yysp+(-1)].minor.yy8
-	_ = V
-{ A = cmpCond(O, formInList, E, N, V...) }
-	yypParser.yystack[yysp+(-5)].minor.yy55 = A
-}
-	case 70 /* comparison ::= operand not_opt IN LPAREN select RPAREN */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-5)].minor.yy60
-	_ = O
-	N := yypParser.yystack[yysp+(-4)].minor.yy0
-	_ = N
-	E := yypParser.yystack[yysp+(-3)].minor.yy0
-	_ = E
-	S := yypParser.yystack[yysp+(-1)].minor.yy69
-	_ = S
-{ A = cmpCond(O, formInQuery, E, N); A.cmp.sub = S }
-	yypParser.yystack[yysp+(-5)].minor.yy55 = A
-}
-	case 71 /* comparison ::= operand not_opt CONTAINS value */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-3)].minor.yy60
-	_ = O
-	N := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = N
-	E := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = E
-	V := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = V
-{ A = cmpCond(O, formContains, E, N, V) }
-	yypParser.yystack[yysp+(-3)].minor.yy55 = A
-}
-	case 72 /* comparison ::= operand not_opt LIKE value */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-3)].minor.yy60
-	_ = O
-	N := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = N
-	E := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = E
-	V := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = V
-{ A = cmpCond(O, formLike, E, N, V) }
-	yypParser.yystack[yysp+(-3)].minor.yy55 = A
-}
-	case 73 /* comparison ::= operand not_opt BETWEEN value AND value */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-5)].minor.yy60
-	_ = O
-	N := yypParser.yystack[yysp+(-4)].minor.yy0
-	_ = N
-	E := yypParser.yystack[yysp+(-3)].minor.yy0
-	_ = E
-	V := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = V
-	W := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = W
-{ A = cmpCond(O, formBetween, E, N, V, W) }
-	yypParser.yystack[yysp+(-5)].minor.yy55 = A
-}
-	case 74 /* comparison ::= operand not_opt MATCH TEXT */:
-{	var A *condNode
-	O := yypParser.yystack[yysp+(-3)].minor.yy60
-	_ = O
-	N := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = N
-	E := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = E
-	V := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = V
-{ A = cmpCond(O, formMatch, E, N, V) }
-	yypParser.yystack[yysp+(-3)].minor.yy55 = A
-}
-	case 76 /* not_opt ::= NOT */,
-		82 /* value ::= NUMBER */,
-		85 /* value ::= NULL */:
-{	var A int
+	case 46 /* limit_opt ::= LIMIT NUMBER */:
+{	var A *node
 	N := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = N
-{ A = N }
-	yypParser.yystack[yysp+(0)].minor.yy0 = A
+{ A = leaf(opLimit, N) }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
-	case 77 /* operand ::= WORD */:
-{	var A *operandNode
+	case 47 /* words ::= WORD */:
+{	var A *node
 	W := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = W
-{ A = &operandNode{word: W} }
-	yypParser.yystack[yysp+(0)].minor.yy60 = A
+{ A = &node{op: opList, tok: -1, kids: []*node{leaf(opWord, W)}} }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
-	case 78 /* operand ::= call */:
-{	var A *operandNode
-	C := yypParser.yystack[yysp+(0)].minor.yy93
+	case 48 /* words ::= words COMMA WORD */:
+{	var A *node
+	L := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = L
+	W := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = W
+{ A = appendKid(L, leaf(opWord, W)) }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
+}
+	case 49 /* keys ::= key */:
+{	var A *node
+	K := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = K
+{ A = &node{op: opList, tok: -1, kids: []*node{K}} }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 50 /* keys ::= keys COMMA key */:
+{	var A *node
+	L := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = L
+	K := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = K
+{ A = appendKid(L, K) }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
+}
+	case 51 /* key ::= sort_item */:
+{	var A *node
+	S := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = S
+{ A = &node{op: opKey, tok: -1, kids: []*node{S}} }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 52 /* key ::= sort_item ASC */:
+{	var A *node
+	S := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = S
+{ A = &node{op: opKey, tok: -1, kids: []*node{S}} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
+}
+	case 53 /* key ::= sort_item DESC */:
+{	var A *node
+	S := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = S
+{ A = &node{op: opKey, tok: -1, flag: true, kids: []*node{S}} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
+}
+	case 54 /* sort_item ::= WORD */,
+		77 /* operand ::= WORD */:
+{	var A *node
+	W := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = W
+{ A = leaf(opWord, W) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 55 /* sort_item ::= TEXT */:
+{	var A *node
+	T := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = T
+{ A = leaf(opQuoted, T) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 56 /* sort_item ::= call */,
+		57 /* condition ::= conjunction */,
+		63 /* primary ::= comparison */,
+		78 /* operand ::= call */:
+{	var A *node
+	C := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = C
-{ A = &operandNode{word: -1, call: C} }
-	yypParser.yystack[yysp+(0)].minor.yy60 = A
+{ A = C }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 58 /* condition ::= condition OR conjunction */:
+{	var A *node
+	L := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = L
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	R := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = R
+{ A = joinWith(opOr, K, L, R) }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
+}
+	case 59 /* conjunction ::= negation */:
+{	var A *node
+	N := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = N
+{ A = N }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 60 /* conjunction ::= conjunction AND negation */:
+{	var A *node
+	L := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = L
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	R := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = R
+{ A = joinWith(opAnd, K, L, R) }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
+}
+	case 61 /* negation ::= primary */:
+{	var A *node
+	P := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = P
+{ A = P }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 62 /* negation ::= NOT negation */:
+{	var A *node
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	N := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = N
+{ A = &node{op: opNot, tok: K, kids: []*node{N}} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
+}
+	case 64 /* primary ::= LPAREN condition RPAREN */:
+{	var A *node
+	K := yypParser.yystack[yysp+(-2)].minor.yy0
+	_ = K
+	C := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = C
+{ A = &node{op: opParen, tok: K, kids: []*node{C}} }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
+}
+	case 65 /* comparison ::= operand EQ value */,
+		66 /* comparison ::= operand CMP value */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = O
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	V := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = V
+{ A = &node{op: opCompare, tok: K, kids: []*node{O, nil, V}} }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
+}
+	case 67 /* comparison ::= operand IS NULL */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = O
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+{ A = &node{op: opIsNull, tok: K, kids: []*node{O, nil}} }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
+}
+	case 68 /* comparison ::= operand IS NOT NULL */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-3)].minor.yy99
+	_ = O
+	K := yypParser.yystack[yysp+(-2)].minor.yy0
+	_ = K
+	N := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = N
+{ A = &node{op: opIsNull, tok: K, kids: []*node{O, leaf(opNotOpt, N)}} }
+	yypParser.yystack[yysp+(-3)].minor.yy99 = A
+}
+	case 69 /* comparison ::= operand not_opt IN LPAREN values RPAREN */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-5)].minor.yy99
+	_ = O
+	N := yypParser.yystack[yysp+(-4)].minor.yy99
+	_ = N
+	K := yypParser.yystack[yysp+(-3)].minor.yy0
+	_ = K
+	V := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = V
+{ A = &node{op: opInList, tok: K, kids: []*node{O, N, V}} }
+	yypParser.yystack[yysp+(-5)].minor.yy99 = A
+}
+	case 70 /* comparison ::= operand not_opt IN LPAREN select RPAREN */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-5)].minor.yy99
+	_ = O
+	N := yypParser.yystack[yysp+(-4)].minor.yy99
+	_ = N
+	K := yypParser.yystack[yysp+(-3)].minor.yy0
+	_ = K
+	S := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = S
+{ A = &node{op: opInQuery, tok: K, kids: []*node{O, N, S}} }
+	yypParser.yystack[yysp+(-5)].minor.yy99 = A
+}
+	case 71 /* comparison ::= operand not_opt CONTAINS value */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-3)].minor.yy99
+	_ = O
+	N := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = N
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	V := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = V
+{ A = &node{op: opContains, tok: K, kids: []*node{O, N, V}} }
+	yypParser.yystack[yysp+(-3)].minor.yy99 = A
+}
+	case 72 /* comparison ::= operand not_opt LIKE value */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-3)].minor.yy99
+	_ = O
+	N := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = N
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	V := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = V
+{ A = &node{op: opLike, tok: K, kids: []*node{O, N, V}} }
+	yypParser.yystack[yysp+(-3)].minor.yy99 = A
+}
+	case 73 /* comparison ::= operand not_opt BETWEEN value AND value */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-5)].minor.yy99
+	_ = O
+	N := yypParser.yystack[yysp+(-4)].minor.yy99
+	_ = N
+	K := yypParser.yystack[yysp+(-3)].minor.yy0
+	_ = K
+	V := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = V
+	W := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = W
+{ A = &node{op: opBetween, tok: K, kids: []*node{O, N, V, W}} }
+	yypParser.yystack[yysp+(-5)].minor.yy99 = A
+}
+	case 74 /* comparison ::= operand not_opt MATCH TEXT */:
+{	var A *node
+	O := yypParser.yystack[yysp+(-3)].minor.yy99
+	_ = O
+	N := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = N
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	T := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = T
+{ A = &node{op: opMatch, tok: K, kids: []*node{O, N, leaf(opValue, T)}} }
+	yypParser.yystack[yysp+(-3)].minor.yy99 = A
+}
+	case 76 /* not_opt ::= NOT */:
+{	var A *node
+	K := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = K
+{ A = leaf(opNotOpt, K) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 79 /* values ::= value */:
-{	var A []int
-	V := yypParser.yystack[yysp+(0)].minor.yy0
+{	var A *node
+	V := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = V
-{ A = []int{V} }
-	yypParser.yystack[yysp+(0)].minor.yy8 = A
+{ A = &node{op: opList, tok: -1, kids: []*node{V}} }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 80 /* values ::= values COMMA value */:
-{	var A []int
-	L := yypParser.yystack[yysp+(-2)].minor.yy8
+{	var A *node
+	L := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = L
-	V := yypParser.yystack[yysp+(0)].minor.yy0
+	V := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = V
-{ A = append(L, V) }
-	yypParser.yystack[yysp+(-2)].minor.yy8 = A
+{ A = appendKid(L, V) }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 81 /* value ::= TEXT */,
 		83 /* value ::= TRUE */:
-{	var A int
+{	var A *node
 	T := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = T
-{ A = T }
-	yypParser.yystack[yysp+(0)].minor.yy0 = A
+{ A = leaf(opValue, T) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
+}
+	case 82 /* value ::= NUMBER */,
+		85 /* value ::= NULL */:
+{	var A *node
+	N := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = N
+{ A = leaf(opValue, N) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 84 /* value ::= FALSE */:
-{	var A int
+{	var A *node
 	F := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = F
-{ A = F }
-	yypParser.yystack[yysp+(0)].minor.yy0 = A
+{ A = leaf(opValue, F) }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 86 /* describe ::= DESCRIBE */:
-{	var A *stmtNode
-{ A = &stmtNode{kind: KindDescribe, entity: -1} }
-	yypParser.yystack[yysp+(0)].minor.yy91 = A
+{	var A *node
+	D := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = D
+{ A = &node{op: opDescribe, tok: D, tok2: -1} }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 87 /* describe ::= DESCRIBE WORD */:
-{	var A *stmtNode
+{	var A *node
+	D := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = D
 	W := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = W
-{ A = &stmtNode{kind: KindDescribe, entity: W} }
-	yypParser.yystack[yysp+(-1)].minor.yy91 = A
+{ A = &node{op: opDescribe, tok: D, tok2: W} }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 88 /* insert ::= INSERT INTO WORD LPAREN words RPAREN VALUES LPAREN values RPAREN */:
-{	var A *stmtNode
-	E := yypParser.yystack[yysp+(-7)].minor.yy0
-	_ = E
-	C := yypParser.yystack[yysp+(-5)].minor.yy8
+{	var A *node
+	W := yypParser.yystack[yysp+(-7)].minor.yy0
+	_ = W
+	C := yypParser.yystack[yysp+(-5)].minor.yy99
 	_ = C
-	V := yypParser.yystack[yysp+(-3)].minor.yy0
+	K := yypParser.yystack[yysp+(-3)].minor.yy0
+	_ = K
+	V := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = V
-	L := yypParser.yystack[yysp+(-1)].minor.yy8
-	_ = L
-{ A = &stmtNode{kind: KindInsert, entity: E, columns: C, values: L, valuesTok: V} }
-	yypParser.yystack[yysp+(-9)].minor.yy91 = A
+{ A = &node{op: opInsert, tok: W, tok2: K, kids: []*node{C, V}} }
+	yypParser.yystack[yysp+(-9)].minor.yy99 = A
 }
 	case 89 /* update ::= UPDATE WORD SET assignments WHERE condition */:
-{	var A *stmtNode
-	E := yypParser.yystack[yysp+(-4)].minor.yy0
-	_ = E
-	S := yypParser.yystack[yysp+(-2)].minor.yy54
+{	var A *node
+	W := yypParser.yystack[yysp+(-4)].minor.yy0
+	_ = W
+	S := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = S
-	C := yypParser.yystack[yysp+(0)].minor.yy55
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	C := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = C
-{ A = &stmtNode{kind: KindUpdate, entity: E, assigns: S, where: C} }
-	yypParser.yystack[yysp+(-5)].minor.yy91 = A
+{ A = &node{op: opUpdate, tok: W, tok2: K, kids: []*node{S, C}} }
+	yypParser.yystack[yysp+(-5)].minor.yy99 = A
 }
 	case 90 /* assignments ::= assignment */:
-{	var A []assignNode
-	S := yypParser.yystack[yysp+(0)].minor.yy40
+{	var A *node
+	S := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = S
-{ A = []assignNode{S} }
-	yypParser.yystack[yysp+(0)].minor.yy54 = A
+{ A = &node{op: opList, tok: -1, kids: []*node{S}} }
+	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 91 /* assignments ::= assignments COMMA assignment */:
-{	var A []assignNode
-	L := yypParser.yystack[yysp+(-2)].minor.yy54
+{	var A *node
+	L := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = L
-	S := yypParser.yystack[yysp+(0)].minor.yy40
+	S := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = S
-{ A = append(L, S) }
-	yypParser.yystack[yysp+(-2)].minor.yy54 = A
+{ A = appendKid(L, S) }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 92 /* assignment ::= WORD EQ value */:
-{	var A assignNode
+{	var A *node
 	W := yypParser.yystack[yysp+(-2)].minor.yy0
 	_ = W
-	V := yypParser.yystack[yysp+(0)].minor.yy0
+	V := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = V
-{ A = assignNode{field: W, value: V} }
-	yypParser.yystack[yysp+(-2)].minor.yy40 = A
+{ A = &node{op: opAssign, tok: W, kids: []*node{V}} }
+	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 93 /* delete ::= DELETE FROM WORD WHERE condition */:
-{	var A *stmtNode
-	E := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = E
-	C := yypParser.yystack[yysp+(0)].minor.yy55
+{	var A *node
+	W := yypParser.yystack[yysp+(-2)].minor.yy0
+	_ = W
+	K := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = K
+	C := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = C
-{ A = &stmtNode{kind: KindDelete, entity: E, where: C} }
-	yypParser.yystack[yysp+(-4)].minor.yy91 = A
+{ A = &node{op: opDelete, tok: W, tok2: K, kids: []*node{C}} }
+	yypParser.yystack[yysp+(-4)].minor.yy99 = A
 }
 	default:
 	/********** End reduce actions ************************************************/

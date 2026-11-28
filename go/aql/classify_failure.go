@@ -1,13 +1,33 @@
-// generated from spec: libaql.spec.md sha256:2fafcf9ca530438a6fb11f674789ae149aa9e4e48961b854a40a93e0c0cf6a6f
+// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
 
 package aql
 
-// BEHAVIOR classify-failure: gives the error for tokens that are not a
-// statement of the grammar. What can come next is always a trial with a
-// new generated parser; no other code decides what the grammar allows.
+// BEHAVIOR classify-failure: the error for tokens that are not a statement
+// of the grammar. Which kinds can come next is always a trial with the
+// generated parser; no other code decides what the grammar allows.
 
-// canComeNext says whether a token of the kind can follow the tokens. The
-// kind 0 is END. The parser accepts the tokens themselves.
+// runParser gives the tokens to a new parser. It returns the index of the
+// first token that the parser refuses, len(tokens) when the parser refuses
+// the end of the input, or -1 when the tokens are a statement.
+func runParser(tokens []token) (int, *node) {
+	st := &parseState{}
+	p := aqlParseAlloc()
+	defer aqlParseFinalize(p)
+	for i, t := range tokens {
+		aqlParse(p, t.kind, i, st)
+		if st.refused {
+			return i, nil
+		}
+	}
+	aqlParse(p, 0, len(tokens), st)
+	if st.refused || !st.accepted {
+		return len(tokens), nil
+	}
+	return -1, st.root
+}
+
+// canComeNext says whether the kind can follow the tokens. The kind 0 is
+// END. The parser accepts the tokens themselves.
 func canComeNext(tokens []token, kind int) bool {
 	st := &parseState{}
 	p := aqlParseAlloc()
@@ -22,21 +42,23 @@ func canComeNext(tokens []token, kind int) bool {
 	return !st.refused
 }
 
-// failure is the place of a failure and what the trials say about it.
+// failure holds what the rows of the tables look at.
 type failure struct {
-	tokens []token
-	o      int // index of the failing token O; len(tokens) is END
-	cache  map[int]bool
-	m      *messages
+	statement string
+	guide     Guide
+	tokens    []token
+	kind      StatementKind
+	o         int // index of the failing token O; len(tokens) for END
+	next      map[int]bool
 }
 
-// kindAt is the kind of the token at index i, or -1 when there is none.
-// END has the kind 0.
+// kindAt is the kind of the token at index i, END (0) after the last token
+// and -1 before the first one.
 func (f *failure) kindAt(i int) int {
-	if i < 0 {
+	switch {
+	case i < 0:
 		return -1
-	}
-	if i >= len(f.tokens) {
+	case i >= len(f.tokens):
 		return 0
 	}
 	return f.tokens[i].kind
@@ -49,18 +71,18 @@ func (f *failure) textAt(i int) string {
 	return f.tokens[i].text
 }
 
-// O, P and P2 (step 2).
+// O, P and P2 (steps 1 and 2).
 func (f *failure) O() int  { return f.kindAt(f.o) }
 func (f *failure) P() int  { return f.kindAt(f.o - 1) }
 func (f *failure) P2() int { return f.kindAt(f.o - 2) }
 
-// can is the test "K can come next" of step 3.
+// can is "K can come next" (step 3). The answers are kept for one failure.
 func (f *failure) can(kind int) bool {
-	if v, ok := f.cache[kind]; ok {
+	if v, ok := f.next[kind]; ok {
 		return v
 	}
 	v := canComeNext(f.tokens[:f.o], kind)
-	f.cache[kind] = v
+	f.next[kind] = v
 	return v
 }
 
@@ -74,137 +96,166 @@ func (f *failure) before(kind int) bool {
 	return false
 }
 
-func (f *failure) where() string { return f.m.where(f.tokens, f.o) }
+func (f *failure) where() string { return where(f.statement, f.tokens, f.o) }
 
-// classifyFailure runs the steps of the BEHAVIOR. failing is the index of
-// the failing token that the parser found (step 1); len(tokens) is END.
-func classifyFailure(tokens []token, kind StatementKind, failing int, m *messages) *AQLError {
-	f := &failure{tokens: tokens, o: failing, cache: map[int]bool{}, m: m}
+func (f *failure) err(id string, v vals) *AqlError {
+	return syntaxError(f.statement, f.guide, id, v)
+}
+
+// s03 is the message S03 with the text <what>, or without it when what is
+// empty.
+func (f *failure) s03(what string, v vals) *AqlError {
+	if v == nil {
+		v = vals{}
+	}
+	v["<where>"] = f.where()
+	if what != "" {
+		v["<what>"] = what
+	}
+	return f.err("S03", v)
+}
+
+// w03 is the message W03 with the text <problem>.
+func (f *failure) w03(problem string, v vals) *AqlError {
+	if v == nil {
+		v = vals{}
+	}
+	v["<where>"] = f.where()
+	v["<problem>"] = problem
+	return f.err("W03", v)
+}
+
+// classifyFailure is the error for tokens that the parser refuses at the
+// token with the index o (len(tokens) for END).
+func classifyFailure(statement string, guide Guide, tokens []token, kind StatementKind, o int) *AqlError {
+	f := &failure{statement: statement, guide: guide, tokens: tokens, kind: kind, o: o, next: map[int]bool{}}
 	// Step 4: the table of the kind.
 	switch kind {
 	case KindSelect:
-		return syntaxError(f.readTable())
+		return f.readTable()
 	case KindDescribe:
-		return syntaxError(f.describeTable())
+		return f.describeTable()
+	default:
+		return f.writeTable()
 	}
-	return syntaxError(f.writeTable(kind))
 }
 
-func (f *failure) readTable() string {
-	o, p, p2 := f.O(), f.P(), f.P2()
-	s03 := func(what string) string { return f.m.msgS03(f.where(), what) }
+func (f *failure) readTable() *AqlError {
+	O, P, P2 := f.O(), f.P(), f.P2()
 	switch {
-	case o == tokOFFSET || (p2 == tokLIMIT && p == tokNUMBER && (o == tokCOMMA || o == tokNUMBER)): // R01
-		return msgS10()
-	case (o == tokLEFT || o == tokRIGHT || o == tokFULL || o == tokOUTER) && f.can(0): // R02
-		return msgS08(f.textAt(f.o))
-	case (o == tokJOIN || o == tokINNER) && f.before(tokJOIN): // R03
-		return msgS09()
-	case (o == tokSELECT && p == tokLPAREN) || (o == tokLPAREN && f.kindAt(f.o+1) == tokSELECT && f.o+1 < len(f.tokens)): // R04
-		return msgS11()
-	case o == tokWORD && f.can(tokTEXT) && !f.can(tokWORD): // R05
-		return msgS13(f.textAt(f.o))
-	case p == tokFROM || p == tokJOIN: // R06
-		return s03("an entity (" + f.m.entityList() + ")")
-	case p == tokDISTINCT: // R07
-		return s03("a field after DISTINCT")
-	case p == tokSELECT: // R08
-		return s03("a field, * or COUNT(*) after SELECT")
-	case p == tokAS: // R09
-		return s03("a name after AS")
-	case p == tokGROUP: // R10
-		return s03("BY after GROUP")
-	case p == tokORDER: // R11
-		return s03("BY after ORDER")
-	case p == tokLIMIT: // R12
-		return s03("a whole number after LIMIT")
-	case p == tokINNER: // R13
-		return s03("JOIN after INNER")
-	case p == tokIS || (p == tokNOT && p2 == tokIS): // R14
-		return s03("NULL after IS")
-	case p == tokIN: // R15
-		return s03("'(' after IN")
+	case O == tokOFFSET || (P2 == tokLIMIT && P == tokNUMBER && (O == tokCOMMA || O == tokNUMBER)): // R01
+		return f.err("S10", nil)
+	case (O == tokLEFT || O == tokRIGHT || O == tokFULL || O == tokOUTER) && f.can(0): // R02
+		return f.err("S08", vals{"<KEYWORD>": f.textAt(f.o)})
+	case (O == tokJOIN || O == tokINNER) && f.before(tokJOIN): // R03
+		return f.err("S09", nil)
+	case (O == tokSELECT && P == tokLPAREN) || (O == tokLPAREN && f.kindAt(f.o+1) == tokSELECT && f.o+1 < len(f.tokens)): // R04
+		return f.err("S11", nil)
+	case O == tokWORD && f.can(tokTEXT) && !f.can(tokWORD): // R05
+		return f.err("S13", vals{"<word>": f.textAt(f.o)})
+	case P == tokFROM || P == tokJOIN: // R06
+		return f.s03("an entity (<entity list>)", nil)
+	case P == tokDISTINCT: // R07
+		return f.s03("a field after DISTINCT", nil)
+	case P == tokSELECT: // R08
+		return f.s03("a field, * or COUNT(*) after SELECT", nil)
+	case P == tokAS: // R09
+		return f.s03("a name after AS", nil)
+	case P == tokGROUP: // R10
+		return f.s03("BY after GROUP", nil)
+	case P == tokORDER: // R11
+		return f.s03("BY after ORDER", nil)
+	case P == tokLIMIT: // R12
+		return f.s03("a whole number after LIMIT", nil)
+	case P == tokINNER: // R13
+		return f.s03("JOIN after INNER", nil)
+	case P == tokIS || (P == tokNOT && P2 == tokIS): // R14
+		return f.s03("NULL after IS", nil)
+	case P == tokIN: // R15
+		return f.s03("'(' after IN", nil)
 	case f.can(tokAND) && !f.can(tokOR): // R16
-		return s03("AND in BETWEEN")
+		return f.s03("AND in BETWEEN", nil)
 	case f.can(tokON): // R17
-		return s03("ON and the join condition, in the form: ON a.field = b.field")
+		return f.s03("ON and the join condition, in the form: ON a.field = b.field", nil)
 	case f.can(tokEQ) && !f.can(tokCMP): // R18
-		return s03("= after the field " + echo(f.textAt(f.o-1)))
+		return f.s03("= after the field <field>", vals{"<field>": f.textAt(f.o - 1)})
 	case f.can(tokFROM): // R19
-		return s03("FROM and an entity")
-	case f.can(tokCONTAINS) && p == tokWORD: // R20
-		return s03("a comparison after the field " + echo(f.textAt(f.o-1)) + " (=, !=, <, >, CONTAINS, LIKE, IN, IS NULL)")
+		return f.s03("FROM and an entity", nil)
+	case f.can(tokCONTAINS) && P == tokWORD: // R20
+		return f.s03("a comparison after the field <field> (=, !=, <, >, CONTAINS, LIKE, IN, IS NULL)", vals{"<field>": f.textAt(f.o - 1)})
 	case f.can(tokCONTAINS): // R21
-		return s03("a comparison (=, !=, <, >, CONTAINS, LIKE, IN, IS NULL)")
+		return f.s03("a comparison (=, !=, <, >, CONTAINS, LIKE, IN, IS NULL)", nil)
 	case f.can(tokTEXT) && !f.can(tokWORD): // R22
-		return s03("a value in single quotes")
-	case f.can(tokSTAR) && p == tokLPAREN && p2 == tokWORD && capitals(f.textAt(f.o-2)) == "COUNT": // R23
-		return s03("a field or * inside COUNT( )")
-	case f.can(tokSTAR) && p == tokLPAREN: // R24
-		return s03("a field inside " + capitals(echo(f.textAt(f.o-2))) + "( )")
+		return f.s03("a value in single quotes", nil)
+	case f.can(tokSTAR) && P == tokLPAREN && P2 == tokWORD && upperAZ(f.textAt(f.o-2)) == "COUNT": // R23
+		return f.s03("a field or * inside COUNT( )", nil)
+	case f.can(tokSTAR) && P == tokLPAREN: // R24
+		return f.s03("a field inside <FUNCTION>( )", vals{"<FUNCTION>": f.textAt(f.o - 2)})
 	case f.can(tokSTAR): // R25
-		return s03("a field, * or COUNT(*)")
+		return f.s03("a field, * or COUNT(*)", nil)
 	case f.can(tokRPAREN): // R26
-		return s03("')'")
+		return f.s03("')'", nil)
 	case f.can(0): // R27
-		return s03("the end of the statement, or JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT in this order")
+		return f.s03("the end of the statement, or JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT in this order", nil)
 	case f.can(tokWORD): // R28
-		return s03("a field name")
+		return f.s03("a field name", nil)
+	default: // R29
+		return f.s03("", nil)
 	}
-	return s03("") // R29
 }
 
-func (f *failure) describeTable() string {
+func (f *failure) describeTable() *AqlError {
 	if len(f.tokens) > 1 && f.tokens[1].kind == tokWORD && f.o > 1 { // D01
-		return f.m.msgS14(f.tokens[1].text)
+		return f.err("S14", vals{"<entity>": f.tokens[1].text})
 	}
-	return f.m.msgS17() // D02
+	return f.err("S17", nil) // D02
 }
 
-func (f *failure) writeTable(kind StatementKind) string {
-	o, p, p2 := f.O(), f.P(), f.P2()
-	w03 := f.m.msgW03
+func (f *failure) writeTable() *AqlError {
+	O, P, P2 := f.O(), f.P(), f.P2()
+	k := f.kind
 	switch {
-	case o == tokWORD && f.can(tokTEXT) && !f.can(tokWORD): // X01
-		return msgS13(f.textAt(f.o))
-	case (o == 0 || o == tokSEMI) && f.can(tokWHERE): // X02
+	case O == tokWORD && f.can(tokTEXT) && !f.can(tokWORD): // X01
+		return f.err("S13", vals{"<word>": f.textAt(f.o)})
+	case (O == 0 || O == tokSEMI) && f.can(tokWHERE): // X02
 		keyword := "UPDATE"
-		if kind == KindDelete {
+		if k == KindDelete {
 			keyword = "DELETE"
 		}
-		return f.m.msgW04(keyword)
-	case kind == KindUpdate && f.can(tokWHERE): // X03
-		return msgW10()
-	case kind == KindDelete && f.can(tokWHERE): // X04
-		return w03("expected WHERE after the entity.")
-	case kind == KindInsert && o == tokCOMMA && f.can(0): // X05
-		return msgW07()
-	case p == tokINSERT: // X06
-		return w03("expected INTO after INSERT.")
-	case p == tokDELETE: // X07
-		return w03("expected FROM after DELETE.")
-	case p == tokINTO || p == tokUPDATE || (p == tokFROM && p2 == tokDELETE): // X08
-		return w03("expected an entity at " + f.where() + ".")
+		return f.err("W04", vals{"<KEYWORD>": keyword})
+	case k == KindUpdate && f.can(tokWHERE): // X03
+		return f.err("W10", nil)
+	case k == KindDelete && f.can(tokWHERE): // X04
+		return f.w03("expected WHERE after the entity.", nil)
+	case k == KindInsert && O == tokCOMMA && f.can(0): // X05
+		return f.err("W07", nil)
+	case P == tokINSERT: // X06
+		return f.w03("expected INTO after INSERT.", nil)
+	case P == tokDELETE: // X07
+		return f.w03("expected FROM after DELETE.", nil)
+	case P == tokINTO || P == tokUPDATE || (P == tokFROM && P2 == tokDELETE): // X08
+		return f.w03("expected an entity at <where>.", nil)
 	case f.can(tokSET): // X09
-		return w03("expected SET after the entity.")
-	case kind == KindInsert && f.can(tokLPAREN) && p == tokVALUES: // X10
-		return w03("expected ( after VALUES.")
-	case kind == KindInsert && f.can(tokLPAREN): // X11
-		return w03("expected ( and the field names after the entity.")
+		return f.w03("expected SET after the entity.", nil)
+	case k == KindInsert && f.can(tokLPAREN) && P == tokVALUES: // X10
+		return f.w03("expected ( after VALUES.", nil)
+	case k == KindInsert && f.can(tokLPAREN): // X11
+		return f.w03("expected ( and the field names after the entity.", nil)
 	case f.can(tokVALUES): // X12
-		return w03("expected VALUES at " + f.where() + ".")
-	case f.can(tokEQ) && p == tokWORD: // X13
-		return w03("expected = after the field " + echo(f.textAt(f.o-1)) + ".")
+		return f.w03("expected VALUES at <where>.", nil)
+	case f.can(tokEQ) && P == tokWORD: // X13
+		return f.w03("expected = after the field <field>.", vals{"<field>": f.textAt(f.o - 1)})
 	case f.can(tokTEXT): // X14
-		return w03("expected a value in single quotes at " + f.where() + ".")
-	case kind == KindInsert && f.can(tokRPAREN) && f.before(tokVALUES): // X15
-		return w03("expected ) after the values at " + f.where() + ".")
-	case kind == KindInsert && f.can(tokRPAREN): // X16
-		return w03("expected ) after the field names at " + f.where() + ".")
+		return f.w03("expected a value in single quotes at <where>.", nil)
+	case k == KindInsert && f.can(tokRPAREN) && f.before(tokVALUES): // X15
+		return f.w03("expected ) after the values at <where>.", nil)
+	case k == KindInsert && f.can(tokRPAREN): // X16
+		return f.w03("expected ) after the field names at <where>.", nil)
 	case f.can(tokWORD): // X17
-		return w03("expected a field name at " + f.where() + ".")
+		return f.w03("expected a field name at <where>.", nil)
 	case f.can(0): // X18
-		return w03("unexpected text at " + f.where() + ". One statement, one record.")
+		return f.w03("unexpected text at <where>. One statement, one record.", nil)
+	default: // X19
+		return f.w03("cannot read the statement at <where>.", nil)
 	}
-	return w03("cannot read the statement at " + f.where() + ".") // X19
 }
