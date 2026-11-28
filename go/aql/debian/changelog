@@ -1,3 +1,12 @@
+libaql (0.7.1-1) unstable; urgency=medium
+
+  * Translation of libaql.spec.md Version 0.7.1 to Go, incremental run.
+    ParseStatement has the second result error, as section 12 of the
+    hints says.
+    Spec SHA256 08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000.
+
+ -- Matthias G. Eckermann <mge@mailbox.org>  Sat, 28 Nov 2026 15:00:00 +0000
+
 libaql (0.7.0-1) unstable; urgency=medium
 
   * Translation of libaql.spec.md Version 0.7.0 to Go.

@@ -1,9 +1,10 @@
-// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 // tests by: claude-opus-5-5
 
 package aqltest
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -132,6 +133,44 @@ func TestAggregatesWithDistinctAndLabel(t *testing.T) {
 	}
 	expectShown(t, aql.ReadSet(), `SELECT sum(a), Avg(b), mIN(c) AS 'the min' FROM tickets ORDER BY 'the min' ASC, sum(a) DESC`,
 		`SELECT sum(a), avg(b), min(c) AS the min FROM tickets ORDER BY 'the min', sum(a) DESC`)
+}
+
+// EXAMPLE: call_with_white_space_before_the_parenthesis
+func TestCallWithWhiteSpaceBeforeTheParenthesis(t *testing.T) {
+	st := expectShown(t, aql.ReadSet(), `SELECT COUNT (*) FROM tickets`,
+		`SELECT count(*) FROM tickets`)
+	r := st.(aql.ReadStatement)
+	if len(r.Items) != 1 {
+		t.Fatalf("items = %d, want 1", len(r.Items))
+	}
+	it := r.Items[0].(aql.OperandItem)
+	a, ok := it.Operand.(aql.Aggregate)
+	if !ok || a.Function != aql.FuncCount || a.Argument != nil || a.Distinct || it.Label != nil {
+		t.Errorf("item = %#v, want COUNT(*) without a label", it)
+	}
+	if r.Source.Entity != "tickets" || r.Source.Alias != nil {
+		t.Errorf("source = %#v, want tickets", r.Source)
+	}
+}
+
+// EXAMPLE: empty_label
+func TestEmptyLabel(t *testing.T) {
+	st := expectShown(t, aql.ReadSet(), `SELECT name AS '' FROM tickets`,
+		`SELECT name AS  FROM tickets`)
+	r := st.(aql.ReadStatement)
+	it := r.Items[0].(aql.OperandItem)
+	if w, ok := it.Operand.(aql.Word); !ok || w != "name" {
+		t.Errorf("operand = %#v, want the Word name", it.Operand)
+	}
+	if it.Label == nil {
+		t.Fatal("the label is none, want the empty text")
+	}
+	if *it.Label != "" {
+		t.Errorf("label = %q, want the empty text", *it.Label)
+	}
+	if r.Source.Entity != "tickets" {
+		t.Errorf("source = %#v, want tickets", r.Source)
+	}
 }
 
 // EXAMPLE: write_statements
@@ -266,6 +305,41 @@ func TestReadStatementWithTheWriteSet(t *testing.T) {
 func TestUnknownFunction(t *testing.T) {
 	expectError(t, aql.ReadSet(), `SELECT id FROM tickets WHERE COALESCE(owner, 'x') = 'x'`,
 		"unknown function COALESCE. Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM tickets")
+}
+
+// EXAMPLE: unknown_function_after_white_space
+func TestUnknownFunctionAfterWhiteSpace(t *testing.T) {
+	expectError(t, aql.ReadSet(), `SELECT COALESCE (owner, 'x') FROM tickets`,
+		"unknown function COALESCE. Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM tickets")
+}
+
+// The second result of ParseStatement is the nil interface for a correct
+// statement, also when a function with the result error passes it on.
+func TestCorrectStatementGivesTheNilInterface(t *testing.T) {
+	passOn := func(text string, kinds []aql.StatementKind) error {
+		_, err := aql.ParseStatement(text, kinds, fixture)
+		return err
+	}
+	for _, c := range []struct {
+		kinds []aql.StatementKind
+		text  string
+	}{
+		{aql.ReadSet(), fixture.Example},
+		{aql.ReadSet(), `DESCRIBE`},
+		{aql.WriteSet(), `INSERT INTO tickets (name) VALUES ('x')`},
+		{aql.WriteSet(), `UPDATE tickets SET name = 'x' WHERE id = 'T-1'`},
+		{aql.WriteSet(), `DELETE FROM tickets WHERE id = 'T-1'`},
+	} {
+		if err := passOn(c.text, c.kinds); err != nil {
+			t.Errorf("%q: the second result is %#v, want the nil interface", c.text, err)
+		}
+	}
+	// For a statement that cannot be read it is an *AqlError.
+	err := passOn(`tickets`, aql.ReadSet())
+	var ae *aql.AqlError
+	if !errors.As(err, &ae) || ae == nil || ae.Kind != aql.ErrorSyntax {
+		t.Errorf("second result %#v, want an *AqlError of the kind syntax", err)
+	}
 }
 
 // EXAMPLE: second_reading_fails_too

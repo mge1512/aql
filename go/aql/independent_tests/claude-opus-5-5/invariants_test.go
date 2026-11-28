@@ -1,4 +1,4 @@
-// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 // tests by: claude-opus-5-5
 
 package aqltest
@@ -45,7 +45,7 @@ func corpus(n int) []string {
 func TestStatementOrErrorForEveryText(t *testing.T) {
 	for _, text := range corpus(4000) {
 		for _, kinds := range [][]aql.StatementKind{aql.ReadSet(), aql.WriteSet()} {
-			st, err := aql.ParseStatement(text, kinds, fixture)
+			st, err := parseWith(text, kinds, fixture)
 			if (st == nil) == (err == nil) {
 				t.Fatalf("%q: statement %v and error %v; want exactly one", text, st, err)
 			}
@@ -57,7 +57,7 @@ func TestStatementOrErrorForEveryText(t *testing.T) {
 					t.Fatalf("%q: empty message", text)
 				}
 			}
-			st2, err2 := aql.ParseStatement(text, kinds, fixture)
+			st2, err2 := parseWith(text, kinds, fixture)
 			if !reflect.DeepEqual(st, st2) || !reflect.DeepEqual(err, err2) {
 				t.Fatalf("%q: two calls give different results", text)
 			}
@@ -95,7 +95,7 @@ func TestConcurrentCallsAgree(t *testing.T) {
 }
 
 func result(text string) string {
-	st, err := aql.ParseStatement(text, aql.ReadSet(), fixture)
+	st, err := parseWith(text, aql.ReadSet(), fixture)
 	if err != nil {
 		return "error: " + err.Message
 	}
@@ -123,7 +123,7 @@ func TestTextAfterACompleteStatement(t *testing.T) {
 		accept(t, c.kinds, c.text+";")
 		accept(t, c.kinds, c.text+" ;  ")
 		for _, tail := range []string{";;", "; x", " 'x'", " 1", " )", "; SELECT"} {
-			if st, err := aql.ParseStatement(c.text+tail, c.kinds, fixture); err == nil {
+			if st, err := parseWith(c.text+tail, c.kinds, fixture); err == nil {
 				t.Errorf("%q: accepted as %s", c.text+tail, show(st))
 			}
 		}

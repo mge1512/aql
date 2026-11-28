@@ -1,4 +1,4 @@
-// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 
 // Package aql is libaql, the front end of AQL (API Query Language): a small
 // SQL dialect that an MCP server offers as its one interface to the data

@@ -1,4 +1,4 @@
-// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 // tests by: claude-opus-5-5
 
 package aqltest
@@ -22,6 +22,11 @@ func TestSyntaxMessagesRead(t *testing.T) {
 		// EXAMPLE: long_function_name_is_cut
 		{"long_function_name_is_cut", `SELECT abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrs(estimate) FROM tickets`,
 			"unknown function ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMN... Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM tickets"},
+		// EXAMPLE: cut_field_before_the_period_of_the_message (R18; the cut
+		// field is the last part of <what>, and the three periods take the
+		// place of the period of the message)
+		{"cut_field_before_the_period_of_the_message", `SELECT t.id FROM tickets t JOIN projects p ON abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrs p.id`,
+			"cannot read the statement at position 93 (p.id): expected = after the field abcdefghijklmnopqrstuvwxyzabcdefghijklmn... Form: SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]. Example: SELECT id, name, status FROM tickets WHERE project = 'P-1'"},
 		// EXAMPLE: function_name_with_another_letter
 		{"function_name_with_another_letter", `SELECT zähle(id) FROM tickets`,
 			"unknown function ZäHLE. Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM tickets"},
@@ -69,17 +74,17 @@ func TestSyntaxMessagesWrite(t *testing.T) {
 // The guide decides <example>, <entity list> and <first entity>.
 func TestMessagesFollowTheGuide(t *testing.T) {
 	g := aql.Guide{Entities: []string{"Ideas", "goals"}, Example: "SELECT id FROM Ideas"}
-	_, err := aql.ParseStatement("SELECT * FROM", aql.ReadSet(), g)
+	_, err := parseWith("SELECT * FROM", aql.ReadSet(), g)
 	want := "cannot read the statement at the end of the statement: expected an entity (Ideas, goals). Form: SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]. Example: SELECT id FROM Ideas"
 	if err == nil || err.Message != want {
 		t.Errorf("got %v\nwant %s", err, want)
 	}
-	_, err = aql.ParseStatement("SELECT x(y) FROM Ideas", aql.ReadSet(), g)
+	_, err = parseWith("SELECT x(y) FROM Ideas", aql.ReadSet(), g)
 	want = "unknown function X. Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM Ideas"
 	if err == nil || err.Message != want {
 		t.Errorf("got %v\nwant %s", err, want)
 	}
-	_, err = aql.ParseStatement("DESCRIBE 1", aql.ReadSet(), g)
+	_, err = parseWith("DESCRIBE 1", aql.ReadSet(), g)
 	want = "DESCRIBE takes the name of one entity: Ideas, goals. DESCRIBE alone lists the entities."
 	if err == nil || err.Message != want {
 		t.Errorf("got %v\nwant %s", err, want)
@@ -104,7 +109,7 @@ func TestNoMessageRepeatsMoreThanMaxEcho(t *testing.T) {
 	}
 	for _, text := range texts {
 		for _, kinds := range [][]aql.StatementKind{aql.ReadSet(), aql.WriteSet()} {
-			_, err := aql.ParseStatement(text, kinds, fixture)
+			_, err := parseWith(text, kinds, fixture)
 			if err == nil {
 				t.Errorf("%q: no error", text)
 				continue

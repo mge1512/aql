@@ -1,4 +1,4 @@
-# pcd-spec-sha256: 646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+# pcd-spec-sha256: 08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 #
 # spec file for libaql, the Go binding of libaql.spec.md
 #
@@ -9,7 +9,7 @@
 %global godest  %{_datadir}/gocode/src/%{goipath}
 
 Name:           libaql
-Version:        0.7.0
+Version:        0.7.1
 Release:        0
 Summary:        Front end of the AQL query language
 License:        MIT

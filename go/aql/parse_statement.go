@@ -1,4 +1,4 @@
-// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 
 package aql
 
@@ -105,10 +105,11 @@ func joinWith(op, tok int, left, right *node) *node {
 }
 
 // ParseStatement reads the text of one statement. allowedKinds is ReadSet()
-// or WriteSet(). It returns the Statement, or an *AqlError of the kind
-// syntax whose message says what to write instead; exactly one of them is
-// not nil.
-func ParseStatement(text string, allowedKinds []StatementKind, guide Guide) (Statement, *AqlError) {
+// or WriteSet(). It returns the Statement, or an error whose value is an
+// *AqlError of the kind syntax whose message says what to write instead;
+// exactly one of them is not nil. For a correct statement the error is the
+// nil interface. A caller gets the kind and the message with errors.As.
+func ParseStatement(text string, allowedKinds []StatementKind, guide Guide) (Statement, error) {
 	// Step 1: the text as a whole. The two checks keep no copy of it.
 	if !utf8.ValidString(text) { // a
 		return nil, syntaxError("", guide, "S21", vals{"<n>": strconv.Itoa(invalidPosition(text))})

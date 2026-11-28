@@ -1,4 +1,4 @@
-// generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 // tests by: claude-opus-5-5
 
 // Package aqltest is the black-box test suite of libaql. It uses only the
@@ -6,6 +6,7 @@
 package aqltest
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -28,17 +29,36 @@ const readTail = " Form: SELECT fields FROM entity [JOIN entity ON a.field = b.f
 const writeTail = " Forms: INSERT INTO entity (field, ...) VALUES ('value', ...) | UPDATE entity SET field = 'value', ... WHERE id = 'id' | DELETE FROM entity WHERE id = 'id'"
 
 func parseRead(text string) (aql.Statement, *aql.AqlError) {
-	return aql.ParseStatement(text, aql.ReadSet(), fixture)
+	return parseWith(text, aql.ReadSet(), fixture)
 }
 
 func parseWrite(text string) (aql.Statement, *aql.AqlError) {
-	return aql.ParseStatement(text, aql.WriteSet(), fixture)
+	return parseWith(text, aql.WriteSet(), fixture)
+}
+
+// notAqlError is the kind that parseWith gives a second result that is not
+// nil and is no *aql.AqlError, or is an *aql.AqlError that is nil. No error
+// of the library has this kind, so every check of the kind fails on it.
+const notAqlError aql.ErrorKind = "not-an-AqlError"
+
+// parseWith calls ParseStatement and gives the tests its second result as
+// an *aql.AqlError, with errors.As. The nil interface gives nil.
+func parseWith(text string, kinds []aql.StatementKind, g aql.Guide) (aql.Statement, *aql.AqlError) {
+	st, err := aql.ParseStatement(text, kinds, g)
+	if err == nil {
+		return st, nil
+	}
+	var ae *aql.AqlError
+	if !errors.As(err, &ae) || ae == nil {
+		return st, &aql.AqlError{Kind: notAqlError, Message: fmt.Sprintf("second result %#v is not nil and not an *AqlError", err)}
+	}
+	return st, ae
 }
 
 // accept parses text and fails the test unless the result is a Statement.
 func accept(t *testing.T, kinds []aql.StatementKind, text string) aql.Statement {
 	t.Helper()
-	st, err := aql.ParseStatement(text, kinds, fixture)
+	st, err := parseWith(text, kinds, fixture)
 	if err != nil {
 		t.Fatalf("ParseStatement(%q): unexpected error %q", text, err.Message)
 	}
@@ -61,7 +81,7 @@ func expectShown(t *testing.T, kinds []aql.StatementKind, text, want string) aql
 // expectError parses text and compares the message of the syntax error.
 func expectError(t *testing.T, kinds []aql.StatementKind, text, want string) {
 	t.Helper()
-	st, err := aql.ParseStatement(text, kinds, fixture)
+	st, err := parseWith(text, kinds, fixture)
 	if err == nil {
 		t.Fatalf("ParseStatement(%q): expected an error, got the statement %s", text, show(st))
 	}

@@ -1,9 +1,9 @@
-# generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+# generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 #
 # Makefile of libaql for Go. The library has no binary: build compiles the
 # package, test runs the tests, dist writes the release source tarball.
 
-SPEC_SHA256 = 646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65
+SPEC_SHA256 = 08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
 VERSION    := $(shell cat VERSION)
 
 # Tools of the build and their pinned versions.

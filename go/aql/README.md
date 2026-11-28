@@ -1,4 +1,4 @@
-<!-- generated from spec: libaql.spec.md sha256:646f63f396b127558567d5d1585201feb780a75f3637006b248a919068fa5e65 -->
+<!-- generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000 -->
 
 # libaql for Go
 
@@ -9,7 +9,7 @@ interface to the data behind an API. A language model reads data with
 or `DELETE`.
 
 This binding is a translation of `specification/libaql.spec.md`, Version
-0.7.0. It contains the front end of the language: the tokens, the
+0.7.1. It contains the front end of the language: the tokens, the
 grammar, the limits, and the messages for a statement that cannot be
 read. It does not look up names. An entity or a field stays as the
 statement writes it.
@@ -21,7 +21,7 @@ statement writes it.
 ## Public interface
 
 ```go
-func ParseStatement(text string, allowedKinds []aql.StatementKind, guide aql.Guide) (aql.Statement, *aql.AqlError)
+func ParseStatement(text string, allowedKinds []aql.StatementKind, guide aql.Guide) (aql.Statement, error)
 func ReadSet() []aql.StatementKind   // select, describe: the query tool
 func WriteSet() []aql.StatementKind  // insert, update, delete: the execute tool
 ```
@@ -30,12 +30,14 @@ func WriteSet() []aql.StatementKind  // insert, update, delete: the execute tool
 
 - A `Statement`: `ReadStatement`, `DescribeStatement`, `InsertStatement`,
   `UpdateStatement` or `DeleteStatement`.
-- An `*AqlError` of the kind `syntax`. Its message tells the model what to
-  send instead.
+- An `error` whose value is an `*AqlError` of the kind `syntax`. Its
+  message tells the model what to send instead. Get the kind and the
+  message with `errors.As`.
 
-The function never returns both results, and never returns neither. A
-`Guide` gives the names of the entities of the server and an example
-statement. Messages use both.
+The function never returns both results, and never returns neither. For a
+correct statement the error is the nil interface, so `err != nil` is a
+safe test. A `Guide` gives the names of the entities of the server and
+an example statement. Messages use both.
 
 ```go
 guide := aql.Guide{
@@ -44,7 +46,11 @@ guide := aql.Guide{
 }
 st, err := aql.ParseStatement("SELECT * FROM tickets WHERE status = 'open'", aql.ReadSet(), guide)
 if err != nil {
-	return err.Message // a syntax error with a form or an example
+	var ae *aql.AqlError
+	if errors.As(err, &ae) {
+		return ae.Message // a syntax error with a form or an example
+	}
+	return err.Error()
 }
 read := st.(aql.ReadStatement)
 ```
