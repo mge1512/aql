@@ -366,6 +366,12 @@ it was. Its findings went into Version 0.7.0.
 - The names that a parser file from lemongrass exports in Go. The first
   translation has about 30 names that start with `YY` in the package. They
   need a change of the Go template before the first release of the binding.
+- The classes of letters outside the tokenizer. The check for an apostrophe
+  inside a word and the apostrophe hint use the Unicode tables of the target
+  language. The tokenizer uses those of re2c. The two can differ for a new
+  letter, and a second binding has other tables again.
+- The names of the packages of a binding, and its install path. The two
+  translations to Go chose different names.
 - The notation for catalog tables. It could extend the TYPE tables of PCD.
 - Lint rules in PCD for the token table and the grammar block.
 - A statement for actions that are not records.

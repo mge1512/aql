@@ -10,7 +10,7 @@ Module:   github.com/mge1512/aql/go/aql
 Package:  aql
 
 Every statement about a tool in this file was run with lemongrass 0.1.1,
-re2c 4.6 and Go 1.24.7, on the specification at Version 0.7.0.
+re2c 4.6 and Go 1.24.7, on the specification at Version 0.7.1.
 
 ## 1. Identity, place and version
 
@@ -45,6 +45,9 @@ library template names:
 - The head comment with the hash of the specification stands at the top of
   `lexer.re`, and in the `%include` block of `grammar.y` before the package
   clause. The two tools copy it into the generated files.
+- `tokens.re` and `check-spec.sh` have no head comment. The first is
+  compared byte for byte with the specification, and the second is copied
+  as it stands.
 - The translator writes one Go file for each BEHAVIOR of the
   specification. One more file has the types of the public interface.
 
@@ -329,6 +332,8 @@ order. It found each of them.
 - The directory `debian/` is in `go/aql/`, with the rest of the result.
   Its `rules` file works from the top of the `dist` tarball, so its paths
   start with `go/aql/`.
+- A Debian build wants `debian/` at the top of the source tree. The
+  packager copies `go/aql/debian/` to the top of the extracted tarball.
 
 ## 11. What not to build
 
@@ -339,3 +344,81 @@ order. It found each of them.
   tools.
 - No change by hand in `tokens.re`, `lexer.go` or `grammar.go`.
 - No file for source control or for an editor, such as `.gitignore`.
+
+## 12. The interface in Go
+
+The package exports the names of this list. A translation does not change
+them and adds no other name. A new Version of the specification can add
+names.
+
+```go
+const MaxStatementLength = 65536
+const MaxTokens = 1000
+const MaxNesting = 16
+const MaxPatternLength = 200
+const MaxEcho = 40
+const ExcerptLength = 24
+
+func ParseStatement(text string, allowedKinds []StatementKind, guide Guide) (Statement, error)
+func ReadSet() []StatementKind
+func WriteSet() []StatementKind
+
+type StatementKind string
+const KindSelect, KindDescribe, KindInsert, KindUpdate, KindDelete StatementKind  // "select" "describe" "insert" "update" "delete"
+type Guide struct { Entities []string; Example string }
+type ErrorKind string
+const ErrorSyntax ErrorKind = "syntax"
+type AqlError struct { Kind ErrorKind; Message string }
+func (e *AqlError) Error() string
+
+type Word string
+type Value interface{ /* Text | Number | Boolean | Null */ }
+type Text string
+type Number string
+type Boolean bool
+type Null struct{}
+type AggregateFunction string
+const FuncCount, FuncSum, FuncAvg, FuncMin, FuncMax AggregateFunction  // "count" "sum" "avg" "min" "max"
+type Aggregate struct { Function AggregateFunction; Argument *Word; Distinct bool }
+type Operand interface{ /* Word | Aggregate */ }
+type SelectItem interface{ /* Star | QualifiedStar | OperandItem */ }
+type Star struct{}
+type QualifiedStar struct { Qualifier Word }
+type OperandItem struct { Operand Operand; Label *string }
+type Operator string
+const OpEq, OpNe, OpLt, OpLe, OpGt, OpGe, OpContains, OpLike, OpMatch Operator  // "=" "!=" "<" "<=" ">" ">=" "contains" "like" "match"
+type Condition interface{ /* Comparison | NullTest | InList | InQuery | AllOf | AnyOf | Negation */ }
+type Comparison struct { Operand Operand; Operator Operator; Value Value }
+type NullTest struct { Operand Operand; Negated bool }
+type InList struct { Operand Operand; Values []Value }
+type InQuery struct { Operand Operand; Query ReadStatement }
+type AllOf struct { Members []Condition }
+type AnyOf struct { Members []Condition }
+type Negation struct { Member Condition }
+type Source struct { Entity Word; Alias *Word }
+type Join struct { Source Source; Left Word; Right Word }
+type QuotedLabel struct { Label Text }
+type SortKey interface{ /* Word | Aggregate | QuotedLabel */ }
+type OrderKey struct { Key SortKey; Descending bool }
+type Statement interface{ /* ReadStatement | DescribeStatement | InsertStatement | UpdateStatement | DeleteStatement */ }
+type ReadStatement struct { Items []SelectItem; Distinct bool; Source Source; Join *Join; Where Condition; GroupBy []Word; Having Condition; OrderBy []OrderKey; Limit *uint32 }
+type DescribeStatement struct { Entity *Word }
+type Assignment struct { Field Word; Value Value }
+type InsertStatement struct { Entity Word; Columns []Word; Values []Value }
+type UpdateStatement struct { Entity Word; Assignments []Assignment; Guards []Assignment }
+type DeleteStatement struct { Entity Word; Guards []Assignment }
+```
+
+- The second result of `ParseStatement` has the type `error`. For a
+  statement that cannot be read its value is an `*AqlError`. For a correct
+  statement it is the nil interface.
+- Never return a `*AqlError` variable that is nil as this result. As an
+  `error` such a value is not nil, and a caller that passes it on takes a
+  correct statement for a failure. Write `return statement, nil`.
+- A caller gets the kind and the message with `errors.As`.
+- The interfaces `Value`, `Operand`, `SelectItem`, `Condition`, `SortKey`
+  and `Statement` are closed. Each has one method that is not exported.
+  Only the types of the comment beside it have that method.
+- The parser file exports about 30 names that start with `YY`. They are not
+  part of the interface. Name them in the report under the interface, as
+  exported and outside of it.

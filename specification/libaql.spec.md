@@ -2,7 +2,7 @@
 
 ## META
 Deployment:   library
-Version:      0.7.0
+Version:      0.7.1
 Spec-Schema:  0.4.0
 Author:       Matthias G. Eckermann <mge@mailbox.org>
 License:      MIT
@@ -214,11 +214,11 @@ STEPS:
 3. Second reading. It is made when step 2 failed and the text has an apostrophe directly between a letter or digit and a letter, in the classes of tokenize. Run tokenize with lenient true and read its tokens with steps 4 to 9. If this succeeds, its result is the result. If it fails → the error of step 2.
 4. Nesting. For each token, count the parentheses that are open there: the LPAREN tokens up to and including the token, less the RPAREN tokens before it. If the count is above MaxNesting at a token → syntax, message L03 with the position of the first such token.
 5. Take the kind from the first token.
-   a. SELECT, FROM or STAR: select. A WORD that is directly followed by LPAREN: select.
+   a. SELECT, FROM or STAR: select. A WORD whose next token is LPAREN: select.
    b. DESCRIBE: describe. INSERT: insert. UPDATE: update. DELETE: delete.
    c. No token, or any other first token. With the read set → syntax, message S04. With the write set → syntax, message W02.
 6. If the kind is not allowed. A kind of the write set with the read set → syntax, message S07. A kind of the read set with the write set → syntax, message W01.
-7. Function names. This step is for the kind select. A WORD that is directly followed by LPAREN must be COUNT, SUM, AVG, MIN or MAX, without regard to case. The first WORD that is not → syntax, message S12.
+7. Function names. This step is for the kind select. A WORD whose next token is LPAREN must be COUNT, SUM, AVG, MIN or MAX, without regard to case. White space between the two tokens changes nothing. The first WORD that is not → syntax, message S12.
 8. Parse the tokens with the grammar below. If the tokens are not a statement of the grammar → the error of classify-failure.
    MECHANISM: a parser generator builds the parser from the grammar. The grammar is LALR(1), and the generator reports no conflict.
 9. Run check-forms on the tokens and on the statement that the grammar found. If it has a finding → its error. Otherwise build the Statement by the reading rules below.
@@ -381,7 +381,7 @@ grammar.
 
 - Without SELECT the item is `*`. A statement that starts with `*` or with a call is read as if SELECT stood before it.
 - An item `t.*` is a QualifiedStar with the qualifier `t`.
-- The label of an item is the WORD after AS, or the content of the TEXT after AS. An item without AS has no label.
+- The label of an item is the WORD after AS, or the content of the TEXT after AS. An item without AS has no label. A TEXT with an empty content gives an empty label, which is not the same as no label.
 - The function of a call is its WORD, read without regard to case. `COUNT(*)` and `COUNT(1)` have no argument. DISTINCT inside a call sets distinct.
 - A source has the entity and, when a second WORD follows with or without AS, that WORD as its alias.
 - JOIN and INNER JOIN are the same. The two WORDs of ON are the left and the right of the Join, in the order of the statement.
@@ -756,7 +756,7 @@ PRECONDITIONS:
 
 STEPS:
 1. Take the text of the ID from the tables below and replace every placeholder. The ID itself is not part of the message.
-2. A placeholder that repeats a word of the statement has at most MaxEcho characters of it. For a longer word it has the first MaxEcho characters, followed by three periods. When a period of the message stands directly after such a placeholder, the three periods take its place. This rule is for `<word>`, `<field>`, `<entity>`, `<NAME>`, `<FUNCTION>` and `<KEYWORD>`. The last two are names of this specification and never have more than MaxEcho characters.
+2. A placeholder that repeats a word of the statement has at most MaxEcho characters of it. For a longer word it has the first MaxEcho characters, followed by three periods. When a period of the message stands directly after such a placeholder, the three periods take its place. This rule looks at the complete message. Such a placeholder can be the last part of a `<what>` or of a `<problem>`, and the period then comes from the text around it. This rule is for `<word>`, `<field>`, `<entity>`, `<NAME>`, `<FUNCTION>` and `<KEYWORD>`. The last two are names of this specification and never have more than MaxEcho characters.
 3. `<NAME>`, `<FUNCTION>` and `<KEYWORD>` are in capital letters. Only the letters a to z change, and every other character stays as the statement has it.
 4. A hint that is not empty starts with one space, so that it can follow the period of the sentence before it.
 
@@ -776,6 +776,9 @@ Placeholders that several messages use:
 | `<where>` | `the end of the statement` when the place is END. Otherwise `position <n> (<text>)`, with the position of the token and the next ExcerptLength characters of the statement from there, without white space at their two ends |
 | `<expected>` | `: expected <what>` when the row gives a `<what>`, and empty otherwise |
 | `<apostrophe hint>` | Empty, unless the statement has an apostrophe directly between a letter or digit and a letter. Then: ` The text contains an apostrophe (<run>). Inside text, write an apostrophe twice: <run doubled>`. `<run>` is the run of characters without white space around the first such apostrophe, without the characters ' " % ( ) , ; at its two ends. `<run doubled>` is that run with each of its apostrophes written twice. When `<run>` has more than MaxEcho characters, the hint is empty |
+
+White space in `<where>` and in `<apostrophe hint>` is the class `space` of
+tokenize.
 
 Messages for the limits:
 
@@ -1052,6 +1055,30 @@ THEN:
   A is the Aggregate { function: count, argument: owner, distinct: true }
   B is the Aggregate { function: max, argument: priority }
 
+### EXAMPLE: call_with_white_space_before_the_parenthesis (of: parse-statement)
+GIVEN:
+  the fixture guide
+WHEN:
+  parse-statement reads, with the read set,
+  `SELECT COUNT (*) FROM tickets`
+  where white space stands between the WORD and the LPAREN
+THEN:
+  the result is the ReadStatement
+    items:  [COUNT(*)]
+    source: { entity: tickets }
+
+### EXAMPLE: empty_label (of: parse-statement)
+GIVEN:
+  the fixture guide
+WHEN:
+  parse-statement reads, with the read set,
+  `SELECT name AS '' FROM tickets`
+THEN:
+  the result is the ReadStatement
+    items:  [{ operand: name, label: the empty text }]
+    source: { entity: tickets }
+  and the label of the item is not none
+
 ### EXAMPLE: write_statements (of: parse-statement)
 GIVEN:
   the fixture guide
@@ -1282,6 +1309,16 @@ GIVEN:
 WHEN:
   parse-statement reads, with the read set,
   `SELECT id FROM tickets WHERE COALESCE(owner, 'x') = 'x'`
+THEN:
+  the result is an error of the kind syntax with the message
+  `unknown function COALESCE. Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM tickets`
+
+### EXAMPLE: unknown_function_after_white_space (of: parse-statement)
+GIVEN:
+  the fixture guide
+WHEN:
+  parse-statement reads, with the read set,
+  `SELECT COALESCE (owner, 'x') FROM tickets`
 THEN:
   the result is an error of the kind syntax with the message
   `unknown function COALESCE. Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM tickets`
@@ -1747,6 +1784,17 @@ WHEN:
 THEN:
   the result is an error of the kind syntax with the message
   `unknown function ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMN... Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM tickets`
+
+### EXAMPLE: cut_field_before_the_period_of_the_message (of: syntax-messages)
+GIVEN:
+  the fixture guide
+WHEN:
+  parse-statement reads, with the read set,
+  `SELECT t.id FROM tickets t JOIN projects p ON abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrs p.id`
+  where the field after ON has 45 characters. classify-failure takes the row R18, and the cut field is the last part of its `<what>`
+THEN:
+  the result is an error of the kind syntax with the message
+  `cannot read the statement at position 93 (p.id): expected = after the field abcdefghijklmnopqrstuvwxyzabcdefghijklmn... Form: SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]. Example: SELECT id, name, status FROM tickets WHERE project = 'P-1'`
 
 ### EXAMPLE: function_name_with_another_letter (of: syntax-messages)
 GIVEN:
