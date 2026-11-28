@@ -333,20 +333,38 @@ What follows for a binding:
 
 ## 5. Order of work
 
-1. Skeleton and front end of the specification: tokens, grammar, syntax
-   messages, limits
-2. Static rules: names, types, labels, scope and join rules
-3. Evaluation, with `JOIN`, `IN (SELECT ...)` and `HAVING`
-4. Write statements
-5. Adapter contract and a reference backend for the examples
-6. Shell
-7. Hints, translation and review for each binding: Go first, then Rust
-8. aha-aql moves to libaql. Its recorded probe statements are the regression
-   check.
+The front end is done. The specification has it at Version 0.7.1, and the
+Go binding has it in `go/aql/`. The work goes on in this order:
 
-The first translation of the front end to Go was made from Version 0.6.0,
-before step 2. It proved the tools of 4.11 and 4.12 on the specification as
-it was. Its findings went into Version 0.7.0.
+1. The first release of the Go binding, `go/aql/v0.7.1`, so that a server
+   can vendor it.
+2. The specification of aha-aql takes its front end from libaql.
+3. aha-aql is translated again. Its recorded probe statements are the
+   regression check, for aha-aql and for libaql.
+4. Both specifications are refined with what steps 2 and 3 show.
+5. New Versions of libaql and of aha-aql, and new translations of both.
+6. The Rust binding.
+
+With step 2, only the tokens, the grammar and the syntax messages of aha-aql
+come from libaql. aha-aql keeps its own rules for names, its evaluation and
+its write statements.
+
+The library does not have these parts yet. Step 4 decides their order:
+
+- Static rules: names, types, labels, scope and join rules
+- Evaluation, with `JOIN`, `IN (SELECT ...)` and `HAVING`
+- Write statements
+- The adapter contract and a reference backend for the examples
+- The shell
+
+An earlier plan had aha-aql as the last step, after all these parts. The
+order changed on 2026-11-28, so that a server uses the front end before more
+is built on it.
+
+The Go binding so far: the first translation was made from Version 0.6.0.
+It proved the tools of 4.11 and 4.12, and its findings went into Version
+0.7.0. The translation of 0.7.0 was a full regeneration, and the one of
+0.7.1 was an incremental run.
 
 ## 6. Open points
 
@@ -372,6 +390,12 @@ it was. Its findings went into Version 0.7.0.
   letter, and a second binding has other tables again.
 - The names of the packages of a binding, and its install path. The two
   translations to Go chose different names.
+- The forms that libaql reads and aha-aql 0.24 does not evaluate: `JOIN`,
+  `IN` with a subquery, `HAVING` and `MATCH`. The specification of aha-aql
+  has to say what the server does with them.
+- The text of the license in a binding. The directory of the Go module has
+  the SPDX identifier and links to the text, and a server vendors that
+  directory.
 - The notation for catalog tables. It could extend the TYPE tables of PCD.
 - Lint rules in PCD for the token table and the grammar block.
 - A statement for actions that are not records.

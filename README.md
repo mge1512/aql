@@ -115,21 +115,33 @@ the standard library of its language and no other library.
 | `specification/libaql.spec.md` | The specification of `libaql`, the source of truth |
 | `documentation/architecture.md` | The design decisions and the order of work |
 | `documentation/CHANGELOG.md` | The history of the specification |
+| `specification/libaql.go.hints.md` | The hints for the translation to Go |
+| `.pcd/hints/` | The hints for the two tools of the build |
+| `go/aql/` | The Go binding: the complete result of one translation |
 
 ## Status
 
 - The specification has the front end so far: the tokens, the grammar, the
   limits, and the messages for a statement that cannot be read. Its Versions
   are in `documentation/CHANGELOG.md`.
-- Later Versions add the rules for names and types, the evaluation, the
-  write statements, the adapter contract and the MCP shell.
-- There is no code and no package yet.
+- `go/aql/` has the Go binding of this front end. Its first release is the
+  tag `go/aql/v0.7.1`, from specification Version 0.7.1. A Go module gets
+  it with `go get github.com/mge1512/aql/go/aql@v0.7.1`.
+- The release has the major version 0. The interface can change with the
+  next Version.
+- Known limits of 0.7.1:
+  - A language model wrote the code and its tests from the specification.
+    The code has no complete review yet.
+  - The package exports 29 names that start with `YY`. They come from the
+    parser generator and are not part of the interface.
+  - A message can repeat a control character of the statement.
+- There is no Rust binding yet, and no package on a build service.
 - The first server is
   [mcp-server-aha-aql](https://github.com/mge1512/aha-aql) for Aha!. It
-  has its own engine today, and it moves to `libaql` when the library
-  exists.
-- go/aql/ has the first translation of specification Version 0.6.0 to Go.
-  It is not reviewed and not released, and its interface can change.
+  has its own engine today. Its front end moves to `libaql` next, and it
+  keeps its own evaluation for now.
+- Later Versions add the rules for names and types, the evaluation, the
+  write statements, the adapter contract and the MCP shell.
 
 ## Where AQL comes from
 
