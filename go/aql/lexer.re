@@ -1,38 +1,10 @@
-// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
-
-// This file is the input of re2c. It has the two tokenizers of tokenize:
-// lexStrict for the strict reading and lexLenient for the second reading.
-// Each has one rule for each row of the token table, in the order of the
-// table. Run "make generate" after a change, and commit lexer.go.
+// generated from spec: libaql.spec.md sha256:5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638
 
 package aql
 
 /*!include:re2c "unicode_categories.re" */
 
-// The rows of the token table, and the three outcomes after the rows.
-const (
-	rowNone = iota // no row fits
-	rowEnd         // no character is left
-	rowSpaces
-	rowText1
-	rowText2
-	rowDate
-	rowNumber
-	rowQstar
-	rowWord
-	rowCompare
-	rowEquals
-	rowLparen
-	rowRparen
-	rowComma
-	rowSemi
-	rowStar
-	rowOpen1
-	rowOpen2
-	rowBadDate
-	rowBadNum
-)
-
+// peek gives the byte at cur, or 0 at the end of the text.
 func peek(s string, cur, lim int) byte {
 	if cur < lim {
 		return s[cur]
@@ -40,8 +12,9 @@ func peek(s string, cur, lim int) byte {
 	return 0
 }
 
-// lexStrict finds the row for the place start of s, with the patterns of
-// the strict reading. It returns the row and the place after the run.
+// lexStrict finds the row of the token table for the place start, with the
+// patterns of the strict reading. It returns the kind of the row and the
+// place after the run.
 func lexStrict(s string, start int) (int, int) {
 	lim := len(s)
 	cur := start
@@ -58,24 +31,24 @@ func lexStrict(s string, start int) (int, int) {
 	re2c:eof = 0;
 	!include "tokens.re";
 
-	spaces           { return rowSpaces, cur }
-	text_1           { return rowText1, cur }
-	text_2           { return rowText2, cur }
-	date             { return rowDate, cur }
-	number           { return rowNumber, cur }
-	qstar            { return rowQstar, cur }
-	word             { return rowWord, cur }
-	compare          { return rowCompare, cur }
-	equals           { return rowEquals, cur }
-	lparen           { return rowLparen, cur }
-	rparen           { return rowRparen, cur }
-	comma            { return rowComma, cur }
-	semi             { return rowSemi, cur }
-	star             { return rowStar, cur }
-	open_1           { return rowOpen1, cur }
-	open_2           { return rowOpen2, cur }
-	bad_date         { return rowBadDate, cur }
-	bad_num          { return rowBadNum, cur }
+	spaces           { return rowSkip, cur }
+	text_1           { return rowTEXT, cur }
+	text_2           { return rowTEXT, cur }
+	date             { return rowTEXT, cur }
+	number           { return rowNUMBER, cur }
+	qstar            { return rowQSTAR, cur }
+	word             { return rowWORD, cur }
+	compare          { return rowCMP, cur }
+	equals           { return rowEQ, cur }
+	lparen           { return rowLPAREN, cur }
+	rparen           { return rowRPAREN, cur }
+	comma            { return rowCOMMA, cur }
+	semi             { return rowSEMI, cur }
+	star             { return rowSTAR, cur }
+	open_1           { return rowOpen, cur }
+	open_2           { return rowOpen, cur }
+	bad_date         { return rowBad, cur }
+	bad_num          { return rowBad, cur }
 	$                { return rowEnd, cur }
 	any              { return rowNone, cur }
 	*                { return rowNone, cur }
@@ -83,7 +56,7 @@ func lexStrict(s string, start int) (int, int) {
 }
 
 // lexLenient is lexStrict with the lenient patterns of the rows text_1 and
-// open_1.
+// open_1, for the second reading.
 func lexLenient(s string, start int) (int, int) {
 	lim := len(s)
 	cur := start
@@ -99,26 +72,55 @@ func lexLenient(s string, start int) (int, int) {
 	re2c:yyfill:enable = 0;
 	re2c:eof = 0;
 
-	spaces           { return rowSpaces, cur }
-	text_1_lenient   { return rowText1, cur }
-	text_2           { return rowText2, cur }
-	date             { return rowDate, cur }
-	number           { return rowNumber, cur }
-	qstar            { return rowQstar, cur }
-	word             { return rowWord, cur }
-	compare          { return rowCompare, cur }
-	equals           { return rowEquals, cur }
-	lparen           { return rowLparen, cur }
-	rparen           { return rowRparen, cur }
-	comma            { return rowComma, cur }
-	semi             { return rowSemi, cur }
-	star             { return rowStar, cur }
-	open_1_lenient   { return rowOpen1, cur }
-	open_2           { return rowOpen2, cur }
-	bad_date         { return rowBadDate, cur }
-	bad_num          { return rowBadNum, cur }
+	spaces           { return rowSkip, cur }
+	text_1_lenient   { return rowTEXT, cur }
+	text_2           { return rowTEXT, cur }
+	date             { return rowTEXT, cur }
+	number           { return rowNUMBER, cur }
+	qstar            { return rowQSTAR, cur }
+	word             { return rowWORD, cur }
+	compare          { return rowCMP, cur }
+	equals           { return rowEQ, cur }
+	lparen           { return rowLPAREN, cur }
+	rparen           { return rowRPAREN, cur }
+	comma            { return rowCOMMA, cur }
+	semi             { return rowSEMI, cur }
+	star             { return rowSTAR, cur }
+	open_1_lenient   { return rowOpen, cur }
+	open_2           { return rowOpen, cur }
+	bad_date         { return rowBad, cur }
+	bad_num          { return rowBad, cur }
 	$                { return rowEnd, cur }
 	any              { return rowNone, cur }
 	*                { return rowNone, cur }
+	*/
+}
+
+// charClass gives the class of tokenize for the character at start:
+// letter, digit, space or another character. It returns the class and the
+// place after the character. It is no tokenizer: the messages and the
+// condition of the second reading use it, so that they have the classes of
+// the token table and not those of the Go library.
+func charClass(s string, start int) (int, int) {
+	lim := len(s)
+	cur := start
+	mar := start
+	_ = mar
+	/*!re2c
+	re2c:define:YYCTYPE = byte;
+	re2c:define:YYPEEK = "peek(s, cur, lim)";
+	re2c:define:YYSKIP = "cur += 1";
+	re2c:define:YYBACKUP = "mar = cur";
+	re2c:define:YYRESTORE = "cur = mar";
+	re2c:define:YYLESSTHAN = "lim <= cur";
+	re2c:yyfill:enable = 0;
+	re2c:eof = 0;
+
+	letter           { return classLetter, cur }
+	digit            { return classDigit, cur }
+	space            { return classSpace, cur }
+	$                { return classEnd, cur }
+	any              { return classOther, cur }
+	*                { return classOther, cur }
 	*/
 }

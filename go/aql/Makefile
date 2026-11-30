@@ -1,10 +1,11 @@
-# generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
+# generated from spec: libaql.spec.md sha256:5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638
 #
-# Makefile of libaql for Go. The library has no binary: build compiles the
-# package, test runs the tests, dist writes the release source tarball.
+# Makefile of libaql, the Go binding github.com/mge1512/aql/go/aql.
 
-SPEC_SHA256 = 08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
-VERSION    := $(shell cat VERSION)
+SPEC_SHA256 = 5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638
+VERSION     = $(shell cat VERSION)
+NAME        = libaql
+DISTDIR     = dist
 
 # Tools of the build and their pinned versions.
 LEMONGRASS          ?= lemongrass
@@ -56,19 +57,21 @@ test: build
 
 clean:
 	$(GO) clean ./...
+	rm -rf $(DISTDIR)
 
-.PHONY: doc dist
-
-# The API reference from the documentation comments.
-doc:
-	$(GO) doc -all .
+.PHONY: dist doc
 
 # The release source tarball. It keeps the layout of the repository:
-# specification/libaql.spec.md and go/aql/, below libaql-VERSION/.
-DIST_DIR ?= .
+# specification/libaql.spec.md and go/aql/.
 dist:
-	tar -C ../.. --sort=name --owner=0 --group=0 --numeric-owner \
-	  --mtime='@0' --transform 's,^,libaql-$(VERSION)/,' \
-	  --exclude='*.tar.gz' \
-	  -czf $(DIST_DIR)/libaql-$(VERSION).tar.gz \
+	@mkdir -p $(DISTDIR)
+	tar -C ../.. --exclude=go/aql/$(DISTDIR) \
+	  --transform 's,^,$(NAME)-$(VERSION)/,' \
+	  --owner=0 --group=0 --numeric-owner --sort=name \
+	  -czf $(DISTDIR)/$(NAME)-$(VERSION).tar.gz \
 	  specification/libaql.spec.md go/aql
+	@echo "dist: $(DISTDIR)/$(NAME)-$(VERSION).tar.gz"
+
+# The API reference, from the documentation comments.
+doc:
+	$(GO) doc -all .

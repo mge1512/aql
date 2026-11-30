@@ -1,26 +1,26 @@
-Source: libaql
+Source: golang-github-mge1512-aql-go-aql
 Section: golang
 Priority: optional
 Maintainer: Matthias G. Eckermann <mge@mailbox.org>
 Build-Depends: debhelper-compat (= 13),
-               golang-go (>= 2:1.24),
+               golang-go (>= 2:1.24~),
                lemongrass (= 0.1.1),
-               re2c (= 4.6),
-               make
+               re2c (= 4.6)
 Standards-Version: 4.7.0
 Homepage: https://github.com/mge1512/aql
 Rules-Requires-Root: no
-XS-Go-Import-Path: github.com/mge1512/aql/go/aql
-X-PCD-Spec-SHA256: 08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
+X-PCD-Spec-SHA256: 5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638
 
-Package: golang-github-mge1512-aql-dev
+Package: golang-github-mge1512-aql-go-aql-dev
 Architecture: all
 Multi-Arch: foreign
 Depends: ${misc:Depends}
-Description: libaql, the front end of the AQL query language (Go source)
- libaql reads AQL (API Query Language), a small SQL dialect that an MCP
- server offers as its interface to the data behind an API. It returns a
- statement, or a syntax error whose message says what to write instead.
+Description: libaql - front end of the AQL query language (Go library)
+ libaql reads the statements of AQL, the API Query Language, a small SQL
+ dialect for MCP servers. A language model reads with SELECT and DESCRIBE,
+ and it changes one record with INSERT, UPDATE or DELETE. The library
+ returns the statement, or an error whose message says what to write
+ instead.
  .
- This package has the Go source of the library, for the build of servers
- that use it. It uses the Go standard library only.
+ This package has the Go source of the module
+ github.com/mge1512/aql/go/aql, for the build of the servers that use it.

@@ -1,10 +1,8 @@
-libaql - Go binding
-generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
-
 SPDX-License-Identifier: MIT
 
 Copyright (c) 2026 Matthias G. Eckermann <mge@mailbox.org>
 
-This library is licensed under the MIT License. The text of the license
-is at https://spdx.org/licenses/MIT.html and at
-https://opensource.org/license/mit.
+libaql is licensed under the MIT License. The text of the license:
+https://spdx.org/licenses/MIT.html
+
+generated from spec: libaql.spec.md sha256:5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638

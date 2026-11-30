@@ -1,281 +1,366 @@
-// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
+// generated from spec: libaql.spec.md sha256:5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638
 
 package aql
 
 import (
 	"strconv"
 	"strings"
-	"unicode"
+	"unicode/utf8"
 )
 
-// BEHAVIOR syntax-messages: the texts of the errors. A message shows a
-// form or a statement that parse-statement accepts, or it says in plain
-// words what to send instead.
-
-// vals are the values of the placeholders of one message, by their names
-// with the angle brackets. A value of <what> or <problem> is a text with
-// placeholders of its own.
-type vals map[string]string
-
+// The texts of the placeholders that several messages use.
 const (
-	readForm   = "SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]"
-	writeForms = "INSERT INTO entity (field, ...) VALUES ('value', ...) | UPDATE entity SET field = 'value', ... WHERE id = 'id' | DELETE FROM entity WHERE id = 'id'"
+	readForm = "SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]"
+
+	writeForms = "INSERT INTO entity (field, ...) VALUES ('value', ...)" +
+		" | UPDATE entity SET field = 'value', ... WHERE id = 'id'" +
+		" | DELETE FROM entity WHERE id = 'id'"
 )
 
-// messages are the texts of the tables, by their IDs.
-var messages = map[string]string{
-	"L01": "the statement has <n> characters, and a statement has at most <max>. Send a shorter statement.",
-	"L02": "the statement has more than <max> words, values and signs. Send a shorter statement, for example with fewer values in a list.",
-	"L03": "the parentheses at position <n> are nested more than <max> levels deep. Write the statement with fewer parentheses.",
-	"L04": "the pattern of LIKE has <n> characters, and a pattern has at most <max>. Use a shorter pattern, or CONTAINS with a part of the text.",
-
-	"S01": "the text that starts with the <quote> at position <n> is not closed.<text hint>",
-	"S02": "unexpected character <c> at position <n>. Remove it, or put the text in single quotes: 'like this'.<apostrophe hint>",
-	"S03": "cannot read the statement at <where><expected>.<apostrophe hint> Form: <read form>. Example: <example>",
-	"S04": "a statement starts with SELECT or DESCRIBE.<apostrophe hint> Form: <read form>. Example: <example>",
-	"S07": "query only reads. Use the execute tool for INSERT, UPDATE and DELETE.",
-	"S08": "<KEYWORD> JOIN is not supported. JOIN returns the records that have a partner in the other entity. Form: SELECT fields FROM entity a JOIN entity b ON a.field = b.field",
-	"S09": "a statement has one JOIN and reads two entities. For a third entity, send a second statement, or use: field IN (SELECT field FROM entity WHERE ...)",
-	"S10": "OFFSET is not supported. Use WHERE to narrow the result and LIMIT to shorten it.",
-	"S11": "a subquery stands only after IN, in the form: field IN (SELECT field FROM entity WHERE ...). Send any other subquery as its own statement first.",
-	"S12": "unknown function <NAME>. Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM <first entity>",
-	"S13": "text goes in single quotes: write '<word>' instead of <word>",
-	"S14": "DESCRIBE <entity> lists the fields of <entity> and takes nothing else. To read records: <example>",
-	"S17": "DESCRIBE takes the name of one entity: <entity list>. DESCRIBE alone lists the entities.",
-	"S18": "<FUNCTION>( ) cannot stand in WHERE. Use it after GROUP BY, in the form: SELECT field, COUNT(*) FROM entity GROUP BY field HAVING COUNT(*) > 1",
-	"S19": "a subquery cannot contain another subquery. Send the inner one as its own statement first.",
-	"S20": "a subquery selects one field, in the form: field IN (SELECT field FROM entity WHERE ...)",
-	"S21": "the statement is not valid Unicode text at position <n>. Send the statement as plain text in UTF-8.",
-
-	"W01": "execute only changes data. Use the query tool for SELECT and DESCRIBE.",
-	"W02": "a statement starts with INSERT, UPDATE or DELETE.<apostrophe hint> Forms: <write forms>",
-	"W03": "<problem><apostrophe hint> Forms: <write forms>",
-	"W04": "<KEYWORD> needs WHERE id = '...' with the id of the one record to change.<apostrophe hint> Forms: <write forms>",
-	"W05": "one statement changes one record: the WHERE must start with id = '...'. Further conditions are joined with AND and have the form field = 'value'. To change several records, find their ids with the query tool and send one statement per record.",
-	"W06": "after WHERE id = '...', further conditions must have the form AND field = 'value'. For a field without a value write: AND field = ''",
-	"W07": "one INSERT creates one record. Send one statement per record.",
-	"W08": "<n> fields but <m> values. Write one value for each field: INSERT INTO entity (field, ...) VALUES ('value', ...)",
-	"W10": "a field can only be set to a value, not to an expression",
-	"W11": "NULL cannot be written. Leave the field out.",
+// msgContext has what the messages of one statement need: the text, for
+// <where> and <apostrophe hint>, and the guide.
+type msgContext struct {
+	text  string
+	guide Guide
+	hint  *string // the apostrophe hint, once it is known
 }
 
-// limitMax is <max> of L01 to L04.
-var limitMax = map[string]int{
-	"L01": MaxStatementLength, "L02": MaxTokens, "L03": MaxNesting, "L04": MaxPatternLength,
+// part is a piece of a message. A part with echo set is a placeholder that
+// repeats a word of the statement (BEHAVIOR syntax-messages, step 2).
+type part struct {
+	s    string
+	echo bool
 }
 
-// echoed are the placeholders that repeat a word of the statement (step 2),
-// and capitals those of them in capital letters (step 3).
-var (
-	echoed   = map[string]bool{"<word>": true, "<field>": true, "<entity>": true, "<NAME>": true, "<FUNCTION>": true, "<KEYWORD>": true}
-	capitals = map[string]bool{"<NAME>": true, "<FUNCTION>": true, "<KEYWORD>": true}
-)
+func lit(s string) part  { return part{s: s} }
+func echo(s string) part { return part{s: s, echo: true} }
 
-// syntaxError is the AqlError of the kind syntax with the message id.
-func syntaxError(statement string, guide Guide, id string, v vals) *AqlError {
-	return &AqlError{Kind: ErrorSyntax, Message: syntaxMessage(statement, guide, id, v)}
-}
-
-// syntaxMessage is the text of the message id with its placeholders
-// replaced (step 1). The ID itself is not part of the message.
-func syntaxMessage(statement string, guide Guide, id string, v vals) string {
-	e := &expander{statement: statement, guide: guide, vals: v, id: id}
-	e.expand(messages[id])
-	return e.b.String()
-}
-
-// expander writes a message. After a placeholder that was cut at MaxEcho,
-// a period that follows directly gives its place to the three periods.
-type expander struct {
-	statement string
-	guide     Guide
-	vals      vals
-	id        string
-	b         strings.Builder
-	cut       bool
-}
-
-func (e *expander) write(s string) {
-	if s == "" {
-		return
-	}
-	if e.cut && s[0] == '.' {
-		s = s[1:]
-	}
-	e.cut = false
-	e.b.WriteString(s)
-}
-
-func (e *expander) expand(template string) {
-	for template != "" {
-		i := strings.IndexByte(template, '<')
-		if i < 0 {
-			e.write(template)
-			return
-		}
-		j := strings.IndexByte(template[i:], '>')
-		if j < 0 {
-			e.write(template)
-			return
-		}
-		name := template[i : i+j+1]
-		if !e.known(name) {
-			e.write(template[:i+1])
-			template = template[i+1:]
+// render joins the parts. A word with more than MaxEcho characters keeps
+// its first MaxEcho characters and gets three periods. When a period of the
+// message stands directly after such a word, the three periods take its
+// place.
+func render(parts ...part) string {
+	var b strings.Builder
+	cut := false
+	for _, p := range parts {
+		s := p.s
+		if s == "" {
 			continue
 		}
-		e.write(template[:i])
-		e.placeholder(name)
-		template = template[i+j+1:]
+		if cut && s[0] == '.' {
+			s = s[1:]
+		}
+		cut = false
+		if p.echo && utf8.RuneCountInString(s) > MaxEcho {
+			b.WriteString(firstChars(s, MaxEcho))
+			b.WriteString("...")
+			cut = true
+			continue
+		}
+		b.WriteString(s)
 	}
+	return b.String()
 }
 
-func (e *expander) known(name string) bool {
-	switch name {
-	case "<example>", "<entity list>", "<first entity>", "<read form>", "<write forms>",
-		"<expected>", "<apostrophe hint>", "<text hint>", "<max>":
-		return true
+// firstChars gives the first n characters of s.
+func firstChars(s string, n int) string {
+	i := 0
+	for k := 0; k < n && i < len(s); k++ {
+		_, w := utf8.DecodeRuneInString(s[i:])
+		i += w
 	}
-	if echoed[name] {
-		return true
-	}
-	_, ok := e.vals[name]
-	return ok
+	return s[:i]
 }
 
-func (e *expander) placeholder(name string) {
-	switch name {
-	case "<example>":
-		e.write(e.guide.Example)
-	case "<entity list>":
-		e.write(strings.Join(e.guide.Entities, ", "))
-	case "<first entity>":
-		if len(e.guide.Entities) > 0 {
-			e.write(e.guide.Entities[0])
-		}
-	case "<read form>":
-		e.write(readForm)
-	case "<write forms>":
-		e.write(writeForms)
-	case "<max>":
-		e.write(strconv.Itoa(limitMax[e.id]))
-	case "<expected>":
-		if what, ok := e.vals["<what>"]; ok {
-			e.write(": expected ")
-			e.expand(what)
-		}
-	case "<what>", "<problem>":
-		e.expand(e.vals[name])
-	case "<apostrophe hint>":
-		e.write(apostropheHint(e.statement))
-	case "<text hint>":
-		hint := apostropheHint(e.statement)
-		switch {
-		case hint != "":
-		case e.vals["<quote>"] == "apostrophe":
-			hint = " Text goes in single quotes: 'like this'."
-		default:
-			hint = " Use single quotes for text: 'like this'."
-		}
-		e.write(hint)
-	default:
-		s := e.vals[name]
-		if !echoed[name] {
-			e.write(s)
-			return
-		}
-		// Step 3: capital letters, only the letters a to z.
-		if capitals[name] {
-			s = upperAZ(s)
-		}
-		// Step 2: at most MaxEcho characters of the word.
-		if r := []rune(s); len(r) > MaxEcho {
-			e.write(string(r[:MaxEcho]) + "...")
-			e.cut = true
-			return
-		}
-		e.write(s)
-	}
+func syntaxError(message string) *AqlError {
+	return &AqlError{Kind: ErrorSyntax, Message: message}
 }
 
-// isSpace is the class space of the token table: a tab, a line feed, a
-// vertical tab, a form feed, a carriage return, a space, U+0085, or a
-// character of the Unicode general category Z.
-func isSpace(r rune) bool {
-	switch r {
-	case '\t', '\n', '\v', '\f', '\r', ' ', '\u0085':
-		return true
-	}
-	return unicode.Is(unicode.Z, r)
+func itoa(n int) string { return strconv.Itoa(n) }
+
+func utoa(n uint32) string { return strconv.FormatUint(uint64(n), 10) }
+
+// isSpace says whether the character at off is of the class space.
+func isSpace(s string, off int) bool {
+	c, _ := charClass(s, off)
+	return c == classSpace
 }
 
-// isLetterOrDigit and isLetter are the classes letter and digit of the
-// token table.
-func isLetter(r rune) bool        { return unicode.Is(unicode.L, r) }
-func isLetterOrDigit(r rune) bool { return isLetter(r) || (r >= '0' && r <= '9') }
-
-// firstInnerApostrophe is the index in r of the first apostrophe directly
-// between a letter or digit and a letter, or -1.
-func firstInnerApostrophe(r []rune) int {
-	for i := 1; i+1 < len(r); i++ {
-		if r[i] == '\'' && isLetterOrDigit(r[i-1]) && isLetter(r[i+1]) {
-			return i
+// trimSpace removes the characters of the class space at the two ends.
+func trimSpace(s string) string {
+	start := 0
+	for start < len(s) {
+		c, next := charClass(s, start)
+		if c != classSpace {
+			break
 		}
+		start = next
+	}
+	end := start
+	for i := start; i < len(s); {
+		c, next := charClass(s, i)
+		if c != classSpace {
+			end = next
+		}
+		i = next
+	}
+	return s[start:end]
+}
+
+// place is the place of a failure: a token of the statement, or END.
+type place struct {
+	end bool
+	pos uint32 // position in characters
+	off int    // byte offset in the text
+}
+
+var endPlace = place{end: true}
+
+func tokenPlace(t token) place { return place{pos: t.pos, off: t.off} }
+
+// where is the placeholder <where>.
+func (mc *msgContext) where(p place) string {
+	if p.end {
+		return "the end of the statement"
+	}
+	excerpt := trimSpace(firstChars(mc.text[p.off:], ExcerptLength))
+	return "position " + utoa(p.pos) + " (" + excerpt + ")"
+}
+
+// apostropheHint is the placeholder <apostrophe hint>.
+func (mc *msgContext) apostropheHint() string {
+	if mc.hint != nil {
+		return *mc.hint
+	}
+	h := ""
+	if run, ok := apostropheRun(mc.text); ok && utf8.RuneCountInString(run) <= MaxEcho {
+		h = " The text contains an apostrophe (" + run + "). Inside text, write an apostrophe twice: " +
+			strings.ReplaceAll(run, "'", "''")
+	}
+	mc.hint = &h
+	return h
+}
+
+// innerApostrophe finds the first apostrophe directly between a letter or
+// digit and a letter, in the classes of tokenize. It returns its byte
+// offset, or -1.
+func innerApostrophe(text string) int {
+	prev := classOther
+	for i := 0; i < len(text); {
+		c, next := charClass(text, i)
+		if text[i] == '\'' && (prev == classLetter || prev == classDigit) {
+			if after, _ := charClass(text, next); after == classLetter {
+				return i
+			}
+		}
+		prev = c
+		i = next
 	}
 	return -1
 }
 
-// apostropheHint is <apostrophe hint>: empty, unless the statement has an
-// apostrophe directly between a letter or digit and a letter.
-func apostropheHint(statement string) string {
-	r := []rune(statement)
-	i := firstInnerApostrophe(r)
-	if i < 0 {
-		return ""
+// apostropheRun is the <run> of the apostrophe hint: the run of characters
+// without white space around the first such apostrophe, without the
+// characters ' " % ( ) , ; at its two ends.
+func apostropheRun(text string) (string, bool) {
+	a := innerApostrophe(text)
+	if a < 0 {
+		return "", false
 	}
-	start, end := i, i+1
-	for start > 0 && !isSpace(r[start-1]) {
-		start--
+	start := a
+	for start > 0 {
+		_, w := utf8.DecodeLastRuneInString(text[:start])
+		if isSpace(text, start-w) {
+			break
+		}
+		start -= w
 	}
-	for end < len(r) && !isSpace(r[end]) {
-		end++
+	end := a
+	for end < len(text) {
+		if isSpace(text, end) {
+			break
+		}
+		_, w := utf8.DecodeRuneInString(text[end:])
+		end += w
 	}
-	run := r[start:end]
-	strip := func(c rune) bool { return strings.ContainsRune(`'"%(),;`, c) }
-	for len(run) > 0 && strip(run[0]) {
-		run = run[1:]
-	}
-	for len(run) > 0 && strip(run[len(run)-1]) {
-		run = run[:len(run)-1]
-	}
-	if len(run) > MaxEcho {
-		return ""
-	}
-	s := string(run)
-	return " The text contains an apostrophe (" + s + "). Inside text, write an apostrophe twice: " + strings.ReplaceAll(s, "'", "''")
+	return strings.Trim(text[start:end], `'"%(),;`), true
 }
 
-// where is <where> for the token at index o of tokens: the end of the
-// statement for END, otherwise the position of the token and the next
-// ExcerptLength characters of the statement from there, without white
-// space at their two ends.
-func where(statement string, tokens []token, o int) string {
-	if o >= len(tokens) {
-		return "the end of the statement"
+func (mc *msgContext) entityList() string { return strings.Join(mc.guide.Entities, ", ") }
+
+func (mc *msgContext) firstEntity() string {
+	if len(mc.guide.Entities) == 0 {
+		return ""
 	}
-	t := tokens[o]
-	r := []rune(statement)
-	from := t.position - 1
-	to := from + ExcerptLength
-	if to > len(r) {
-		to = len(r)
+	return mc.guide.Entities[0]
+}
+
+// Messages for the limits.
+
+func errL01(n int) *AqlError {
+	return syntaxError("the statement has " + itoa(n) + " characters, and a statement has at most " +
+		itoa(MaxStatementLength) + ". Send a shorter statement.")
+}
+
+func (mc *msgContext) errL02() *AqlError {
+	return syntaxError("the statement has more than " + itoa(MaxTokens) +
+		" words, values and signs. Send a shorter statement, for example with fewer values in a list.")
+}
+
+func (mc *msgContext) errL03(pos uint32) *AqlError {
+	return syntaxError("the parentheses at position " + utoa(pos) + " are nested more than " +
+		itoa(MaxNesting) + " levels deep. Write the statement with fewer parentheses.")
+}
+
+func (mc *msgContext) errL04(n int) *AqlError {
+	return syntaxError("the pattern of LIKE has " + itoa(n) + " characters, and a pattern has at most " +
+		itoa(MaxPatternLength) + ". Use a shorter pattern, or CONTAINS with a part of the text.")
+}
+
+// Messages for a statement that cannot be read.
+
+func (mc *msgContext) errS01(doubleQuote bool, pos uint32) *AqlError {
+	quote := "apostrophe"
+	textHint := mc.apostropheHint()
+	if textHint == "" {
+		textHint = " Text goes in single quotes: 'like this'."
 	}
-	ex := r[from:to]
-	for len(ex) > 0 && isSpace(ex[0]) {
-		ex = ex[1:]
+	if doubleQuote {
+		quote = "double quote"
+		if mc.apostropheHint() == "" {
+			textHint = " Use single quotes for text: 'like this'."
+		}
 	}
-	for len(ex) > 0 && isSpace(ex[len(ex)-1]) {
-		ex = ex[:len(ex)-1]
+	return syntaxError("the text that starts with the " + quote + " at position " + utoa(pos) +
+		" is not closed." + textHint)
+}
+
+func (mc *msgContext) errS02(c string, pos uint32) *AqlError {
+	return syntaxError("unexpected character " + c + " at position " + utoa(pos) +
+		". Remove it, or put the text in single quotes: 'like this'." + mc.apostropheHint())
+}
+
+// errS03 is S03 for the place. what is the parts of <what>; none gives no
+// <expected>.
+func (mc *msgContext) errS03(p place, what ...part) *AqlError {
+	parts := []part{lit("cannot read the statement at "), lit(mc.where(p))}
+	if len(what) > 0 {
+		parts = append(parts, lit(": expected "))
+		parts = append(parts, what...)
 	}
-	return "position " + strconv.Itoa(t.position) + " (" + string(ex) + ")"
+	parts = append(parts, lit("."), lit(mc.apostropheHint()),
+		lit(" Form: "+readForm+". Example: "+mc.guide.Example))
+	return syntaxError(render(parts...))
+}
+
+func (mc *msgContext) errS04() *AqlError {
+	return syntaxError("a statement starts with SELECT or DESCRIBE." + mc.apostropheHint() +
+		" Form: " + readForm + ". Example: " + mc.guide.Example)
+}
+
+func errS07() *AqlError {
+	return syntaxError("query only reads. Use the execute tool for INSERT, UPDATE and DELETE.")
+}
+
+func errS08(keyword string) *AqlError {
+	return syntaxError(render(echo(upperAZ(keyword)),
+		lit(" JOIN is not supported. JOIN returns the records that have a partner in the other entity. Form: SELECT fields FROM entity a JOIN entity b ON a.field = b.field")))
+}
+
+func errS09() *AqlError {
+	return syntaxError("a statement has one JOIN and reads two entities. For a third entity, send a second statement, or use: field IN (SELECT field FROM entity WHERE ...)")
+}
+
+func errS10() *AqlError {
+	return syntaxError("OFFSET is not supported. Use WHERE to narrow the result and LIMIT to shorten it.")
+}
+
+func errS11() *AqlError {
+	return syntaxError("a subquery stands only after IN, in the form: field IN (SELECT field FROM entity WHERE ...). Send any other subquery as its own statement first.")
+}
+
+func (mc *msgContext) errS12(name string) *AqlError {
+	return syntaxError(render(lit("unknown function "), echo(upperAZ(name)),
+		lit(". Functions: COUNT, SUM, AVG, MIN, MAX. Example: SELECT COUNT(*) FROM "+mc.firstEntity())))
+}
+
+func (mc *msgContext) errS13(word string) *AqlError {
+	return syntaxError(render(lit("text goes in single quotes: write '"), echo(word),
+		lit("' instead of "), echo(word)))
+}
+
+func (mc *msgContext) errS14(entity string) *AqlError {
+	return syntaxError(render(lit("DESCRIBE "), echo(entity), lit(" lists the fields of "), echo(entity),
+		lit(" and takes nothing else. To read records: "+mc.guide.Example)))
+}
+
+func (mc *msgContext) errS17() *AqlError {
+	return syntaxError("DESCRIBE takes the name of one entity: " + mc.entityList() +
+		". DESCRIBE alone lists the entities.")
+}
+
+func errS18(function string) *AqlError {
+	return syntaxError(render(echo(upperAZ(function)),
+		lit("( ) cannot stand in WHERE. Use it after GROUP BY, in the form: SELECT field, COUNT(*) FROM entity GROUP BY field HAVING COUNT(*) > 1")))
+}
+
+func errS19() *AqlError {
+	return syntaxError("a subquery cannot contain another subquery. Send the inner one as its own statement first.")
+}
+
+func errS20() *AqlError {
+	return syntaxError("a subquery selects one field, in the form: field IN (SELECT field FROM entity WHERE ...)")
+}
+
+func errS21(pos int) *AqlError {
+	return syntaxError("the statement is not valid Unicode text at position " + itoa(pos) +
+		". Send the statement as plain text in UTF-8.")
+}
+
+// Messages of write statements.
+
+func errW01() *AqlError {
+	return syntaxError("execute only changes data. Use the query tool for SELECT and DESCRIBE.")
+}
+
+func (mc *msgContext) errW02() *AqlError {
+	return syntaxError("a statement starts with INSERT, UPDATE or DELETE." + mc.apostropheHint() +
+		" Forms: " + writeForms)
+}
+
+// errW03 is W03 with the parts of <problem>.
+func (mc *msgContext) errW03(problem ...part) *AqlError {
+	parts := append(append([]part{}, problem...), lit(mc.apostropheHint()), lit(" Forms: "+writeForms))
+	return syntaxError(render(parts...))
+}
+
+func (mc *msgContext) errW04(keyword string) *AqlError {
+	return syntaxError(render(echo(upperAZ(keyword)),
+		lit(" needs WHERE id = '...' with the id of the one record to change."),
+		lit(mc.apostropheHint()), lit(" Forms: "+writeForms)))
+}
+
+func errW05() *AqlError {
+	return syntaxError("one statement changes one record: the WHERE must start with id = '...'. Further conditions are joined with AND and have the form field = 'value'. To change several records, find their ids with the query tool and send one statement per record.")
+}
+
+func errW06() *AqlError {
+	return syntaxError("after WHERE id = '...', further conditions must have the form AND field = 'value'. For a field without a value write: AND field = ''")
+}
+
+func errW07() *AqlError {
+	return syntaxError("one INSERT creates one record. Send one statement per record.")
+}
+
+func errW08(n, m int) *AqlError {
+	return syntaxError(itoa(n) + " fields but " + itoa(m) +
+		" values. Write one value for each field: INSERT INTO entity (field, ...) VALUES ('value', ...)")
+}
+
+func errW10() *AqlError {
+	return syntaxError("a field can only be set to a value, not to an expression")
+}
+
+func errW11() *AqlError {
+	return syntaxError("NULL cannot be written. Leave the field out.")
 }

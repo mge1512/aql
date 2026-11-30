@@ -1,58 +1,45 @@
-// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
+// generated from spec: libaql.spec.md sha256:5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638
 
 package aql
 
 import (
-	"strconv"
 	"strings"
 	"unicode/utf8"
 )
 
-// BEHAVIOR check-forms: finds the forms that the grammar reads and AQL
-// does not have, in a statement that the grammar accepts.
-
-// finding is one finding of the table: the index of the token at which it
-// shows, the number of its row, and its error.
+// finding is one finding of check-forms: the row, the token at which it
+// shows, and its error.
 type finding struct {
-	tok int
 	row int
+	tok int
 	err func() *AqlError
 }
 
-type formChecker struct {
-	statement string
-	guide     Guide
-	tokens    []token
-	kind      StatementKind
-	findings  []finding
+// forms collects the findings of one statement.
+type forms struct {
+	tokens   []token
+	kind     StatementKind
+	mc       *msgContext
+	findings []finding
 }
 
-func (c *formChecker) add(tok, row int, err func() *AqlError) {
-	c.findings = append(c.findings, finding{tok: tok, row: row, err: err})
+func (c *forms) add(row, tok int, err func() *AqlError) {
+	c.findings = append(c.findings, finding{row: row, tok: tok, err: err})
 }
 
-// s03At is the message S03 at the token with the index tok.
-func (c *formChecker) s03At(tok int, what string, v vals) func() *AqlError {
-	return func() *AqlError {
-		if v == nil {
-			v = vals{}
-		}
-		v["<where>"] = where(c.statement, c.tokens, tok)
-		v["<what>"] = what
-		return syntaxError(c.statement, c.guide, "S03", v)
-	}
+// s03 is the message S03 at a token, with a <what>.
+func (c *forms) s03(tok int, what ...part) func() *AqlError {
+	return func() *AqlError { return c.mc.errS03(tokenPlace(c.tokens[tok]), what...) }
 }
 
-func (c *formChecker) msg(id string, v vals) func() *AqlError {
-	return func() *AqlError { return syntaxError(c.statement, c.guide, id, v) }
-}
-
-// checkForms returns the error of the first finding, or nil.
-func checkForms(statement string, guide Guide, tokens []token, kind StatementKind, root *node) *AqlError {
-	c := &formChecker{statement: statement, guide: guide, tokens: tokens, kind: kind}
+// checkForms looks at a statement that the grammar accepts and finds the
+// forms that AQL does not have (BEHAVIOR check-forms). It returns nil when
+// there is no finding.
+func checkForms(tokens []token, root *node, kind StatementKind, mc *msgContext) *AqlError {
+	c := &forms{tokens: tokens, kind: kind, mc: mc}
 	// Step 1: collect the findings.
 	switch root.op {
-	case opRead:
+	case opSelect:
 		c.read(root, 0)
 	case opInsert:
 		c.insert(root)
@@ -60,15 +47,17 @@ func checkForms(statement string, guide Guide, tokens []token, kind StatementKin
 		for _, a := range root.kids[0].kids {
 			c.writtenValue(a.kids[0])
 		}
-		c.writeWhere(root.tok2)
+		c.condition(root.kids[1], 0, false)
+		c.guards()
 	case opDelete:
-		c.writeWhere(root.tok2)
+		c.condition(root.kids[0], 0, false)
+		c.guards()
 	}
 	// Step 2: no finding.
 	if len(c.findings) == 0 {
 		return nil
 	}
-	// Step 3: the first token, then the first row.
+	// Step 3: the finding whose token comes first, then the first row.
 	best := c.findings[0]
 	for _, f := range c.findings[1:] {
 		if f.tok < best.tok || (f.tok == best.tok && f.row < best.row) {
@@ -78,149 +67,148 @@ func checkForms(statement string, guide Guide, tokens []token, kind StatementKin
 	return best.err()
 }
 
-// read looks at a read statement; depth is 0 for the statement and 1 or
+// read looks at a read statement. depth is 0 for the statement and 1 or
 // more for a subquery.
-func (c *formChecker) read(n *node, depth int) {
-	items, tail := n.kids[0], n.kids[2]
-	if depth > 0 {
-		if depth > 1 { // C05
-			c.add(n.tok, 5, c.msg("S19", nil))
-		}
-		// C06: more than one item, or the item * or t.*.
-		if len(items.kids) > 1 || items.kids[0].op == opStar || items.kids[0].op == opQstar {
-			c.add(n.tok, 6, c.msg("S20", nil))
+func (c *forms) read(n *node, depth int) {
+	for _, it := range n.kids[0].kids {
+		if it.op == opItem {
+			c.operand(it.kids[0])
 		}
 	}
-	if items != nil {
-		for _, it := range items.kids {
-			if it.op == opItem {
-				c.operand(it.kids[0])
-			}
+	tail := n.kids[2]
+	if w := tail.kids[0]; w != nil {
+		c.condition(w, depth, true)
+	}
+	if h := tail.kids[2]; h != nil {
+		c.condition(h, depth, false)
+	}
+	if o := tail.kids[3]; o != nil {
+		for _, k := range o.kids {
+			c.operand(k.kids[0])
 		}
 	}
-	where, having, order, limit := tail.kids[0], tail.kids[2], tail.kids[3], tail.kids[4]
-	if where != nil {
-		c.condition(where.kids[0], depth, true)
-	}
-	if having != nil {
-		c.condition(having, depth, false)
-	}
-	if order != nil {
-		for _, k := range order.kids {
-			if k.kids[0].op == opCall {
-				c.call(k.kids[0])
-			}
-		}
-	}
-	if limit != nil { // C07
-		run := c.tokens[limit.tok].text
-		if strings.HasPrefix(run, "-") || strings.Contains(run, ".") || len(strings.TrimPrefix(run, "-")) > 9 {
-			c.add(limit.tok, 7, c.s03At(limit.tok, "a whole number after LIMIT", nil))
+	if l := tail.kids[4]; l != nil {
+		// C07: LIMIT with a run that starts with -, has a period, or has
+		// more than 9 digits.
+		run := c.tokens[l.tok].text
+		if strings.HasPrefix(run, "-") || strings.Contains(run, ".") || len(run) > 9 {
+			c.add(7, l.tok, c.s03(l.tok, lit("a whole number after LIMIT")))
 		}
 	}
 }
 
-func (c *formChecker) operand(n *node) {
-	if n.op == opCall {
-		c.call(n)
+// operand looks at an operand, an item or a key: the rows C01 to C03.
+func (c *forms) operand(n *node) {
+	if n == nil || n.op != opCall {
+		return
 	}
-}
-
-// call looks at the argument of a call (C01 to C03).
-func (c *formChecker) call(n *node) {
-	name := upperAZ(c.tokens[n.tok].text)
+	word := c.tokens[n.tok].text
+	f, _ := functionOf(word)
 	arg := n.kids[0]
+	function := upperAZ(word)
 	switch {
-	case name != "COUNT" && arg.op == opArgStar: // C01
-		c.add(arg.tok, 1, c.s03At(arg.tok, "a field inside <FUNCTION>( )", vals{"<FUNCTION>": name}))
-	case name == "COUNT" && arg.op == opArgNumber && c.tokens[arg.tok].text != "1": // C02
-		c.add(arg.tok, 2, c.s03At(arg.tok, "a field or * inside COUNT( )", nil))
-	case name != "COUNT" && arg.op == opArgNumber: // C03
-		c.add(arg.tok, 3, c.s03At(arg.tok, "a field inside <FUNCTION>( )", vals{"<FUNCTION>": name}))
+	case arg.op == opArgStar && f != FuncCount: // C01
+		c.add(1, arg.tok, c.s03(arg.tok, lit("a field inside "), echo(function), lit("( )")))
+	case arg.op == opArgNumber && f == FuncCount && c.tokens[arg.tok].text != "1": // C02
+		c.add(2, arg.tok, c.s03(arg.tok, lit("a field or * inside COUNT( )")))
+	case arg.op == opArgNumber && f != FuncCount: // C03
+		c.add(3, arg.tok, c.s03(arg.tok, lit("a field inside "), echo(function), lit("( )")))
 	}
 }
 
-// condition looks at a condition. inWhere is true for a WHERE condition.
-func (c *formChecker) condition(n *node, depth int, inWhere bool) {
+// condition looks at a condition. inWhere is true for a WHERE condition of
+// a read statement or of a subquery.
+func (c *forms) condition(n *node, depth int, inWhere bool) {
 	switch n.op {
-	case opOr, opAnd:
+	case opAnd, opOr, opNot, opParen:
 		for _, k := range n.kids {
 			c.condition(k, depth, inWhere)
 		}
 		return
-	case opNot, opParen:
-		c.condition(n.kids[0], depth, inWhere)
-		return
 	}
-	// A comparison. Its operand:
-	op := n.kids[0]
-	c.operand(op)
-	if op.op == opCall && inWhere && c.kind == KindSelect { // C04
-		name := upperAZ(c.tokens[op.tok].text)
-		c.add(op.tok, 4, c.msg("S18", vals{"<FUNCTION>": name}))
-	}
-	isNull := func(v *node) bool { return c.tokens[v.tok].kind == tokNULL }
-	nullFinding := func(v *node) { // C08
-		c.add(v.tok, 8, c.s03At(v.tok, "a value in single quotes", nil))
+	o := n.kids[0]
+	c.operand(o)
+	if inWhere && c.kind == KindSelect && o.op == opCall { // C04
+		function := upperAZ(c.tokens[o.tok].text)
+		c.add(4, o.tok, func() *AqlError { return errS18(function) })
 	}
 	switch n.op {
 	case opCompare:
-		t := c.tokens[n.tok]
-		if t.kind == tokCMP && t.text != "!=" && isNull(n.kids[2]) {
-			nullFinding(n.kids[2])
+		if t := c.tokens[n.tok]; t.kind == tokCMP && t.text != "!=" {
+			c.nullValue(n.kids[1])
 		}
 	case opContains:
-		if isNull(n.kids[2]) {
-			nullFinding(n.kids[2])
-		}
+		c.nullValue(n.kids[1])
 	case opLike:
-		v := n.kids[2]
-		if isNull(v) {
-			nullFinding(v)
-		} else if t := c.tokens[v.tok]; t.kind == tokTEXT { // C09
-			if l := utf8.RuneCountInString(t.value); l > MaxPatternLength {
-				c.add(v.tok, 9, c.msg("L04", vals{"<n>": strconv.Itoa(l)}))
+		c.nullValue(n.kids[1])
+		// C09: the pattern of LIKE.
+		if v := n.kids[1]; c.tokens[v.tok].kind == tokTEXT {
+			if l := utf8.RuneCountInString(c.tokens[v.tok].value); l > MaxPatternLength {
+				c.add(9, v.tok, func() *AqlError { return c.mc.errL04(l) })
 			}
 		}
 	case opBetween:
-		for _, v := range n.kids[2:4] {
-			if isNull(v) {
-				nullFinding(v)
-			}
-		}
+		c.nullValue(n.kids[1])
+		c.nullValue(n.kids[2])
 	case opInQuery:
-		c.read(n.kids[2], depth+1)
+		q := n.kids[1]
+		if depth > 0 { // C05
+			c.add(5, q.tok, func() *AqlError { return errS19() })
+		}
+		items := q.kids[0].kids
+		if len(items) != 1 || items[0].op == opStar || items[0].op == opQStar { // C06
+			c.add(6, q.tok, func() *AqlError { return errS20() })
+		}
+		c.read(q, depth+1)
 	}
 }
 
-func (c *formChecker) insert(n *node) {
-	cols, values := n.kids[0], n.kids[1]
-	for _, v := range values.kids {
+// nullValue is C08: NULL after a CMP other than !=, after CONTAINS or
+// LIKE, or as a value of BETWEEN.
+func (c *forms) nullValue(v *node) {
+	if c.tokens[v.tok].kind == tokNULL {
+		c.add(8, v.tok, c.s03(v.tok, lit("a value in single quotes")))
+	}
+}
+
+// writtenValue is C10: NULL as a value of VALUES or of an assignment.
+func (c *forms) writtenValue(v *node) {
+	if c.tokens[v.tok].kind == tokNULL {
+		c.add(10, v.tok, func() *AqlError { return errW11() })
+	}
+}
+
+func (c *forms) insert(n *node) {
+	columns, values := n.kids[0].kids, n.kids[1].kids
+	for _, v := range values {
 		c.writtenValue(v)
 	}
-	if len(cols.kids) != len(values.kids) { // C11
-		c.add(n.tok2, 11, c.msg("W08", vals{
-			"<n>": strconv.Itoa(len(cols.kids)), "<m>": strconv.Itoa(len(values.kids)),
-		}))
+	if len(columns) != len(values) { // C11
+		k := n.kids[2].tok
+		nc, nv := len(columns), len(values)
+		c.add(11, k, func() *AqlError { return errW08(nc, nv) })
 	}
 }
 
-// writtenValue: NULL as a value of VALUES or of an assignment (C10).
-func (c *formChecker) writtenValue(v *node) {
-	if c.tokens[v.tok].kind == tokNULL {
-		c.add(v.tok, 10, c.msg("W11", nil))
+// guards is C12 and C13: the WHERE condition of an UPDATE or a DELETE is
+// every token after the WHERE of the statement.
+func (c *forms) guards() {
+	start := -1
+	for i, t := range c.tokens {
+		if t.kind == tokWHERE {
+			start = i + 1
+			break
+		}
 	}
-}
-
-// writeWhere looks at every token after the WHERE of an UPDATE or a DELETE
-// (C12 and C13).
-func (c *formChecker) writeWhere(whereTok int) {
-	for i := whereTok + 1; i < len(c.tokens); i++ {
+	if start < 0 {
+		return
+	}
+	for i := start; i < len(c.tokens); i++ {
 		switch c.tokens[i].kind {
-		case tokOR, tokNOT, tokLPAREN: // C12
-			c.add(i, 12, c.msg("W05", nil))
-		case tokCMP, tokIS, tokIN, tokCONTAINS, tokLIKE, tokBETWEEN, tokMATCH, tokNULL: // C13
-			c.add(i, 13, c.msg("W06", nil))
+		case tokOR, tokNOT, tokLPAREN:
+			c.add(12, i, func() *AqlError { return errW05() })
+		case tokCMP, tokIS, tokIN, tokCONTAINS, tokLIKE, tokBETWEEN, tokMATCH, tokNULL:
+			c.add(13, i, func() *AqlError { return errW06() })
 		}
 	}
 }

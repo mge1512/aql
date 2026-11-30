@@ -1,17 +1,19 @@
 #!/usr/bin/make -f
-# generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
+# generated from spec: libaql.spec.md sha256:5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638
 #
-# Works from the top of the dist tarball: the module is in go/aql/.
+# The packager copies go/aql/debian/ to the top of the extracted dist
+# tarball. The paths of this file therefore start with go/aql/.
 
-export GOTOOLCHAIN := local
-export GOFLAGS     := -mod=mod
+GOIPATH := github.com/mge1512/aql/go/aql
+GODEST  := debian/golang-github-mge1512-aql-go-aql-dev/usr/share/gocode/src/$(GOIPATH)
+
+# The build is offline and unprivileged: the Go caches stay in the build
+# tree, and no module or toolchain is downloaded.
 export GOCACHE     := $(CURDIR)/debian/.gocache
 export GOPATH      := $(CURDIR)/debian/.gopath
+export GOTOOLCHAIN := local
 export GOPROXY     := off
-
-PKG   := golang-github-mge1512-aql-dev
-IPATH := github.com/mge1512/aql/go/aql
-DEST  := debian/$(PKG)/usr/share/gocode/src/$(IPATH)
+export GOFLAGS     := -mod=mod
 
 %:
 	dh $@
@@ -25,9 +27,9 @@ override_dh_auto_test:
 	$(MAKE) -C go/aql test
 
 override_dh_auto_install:
-	install -d $(DEST)
-	install -m 0644 go/aql/go.mod go/aql/VERSION go/aql/LICENSE go/aql/README.md $(DEST)/
-	install -m 0644 go/aql/*.go go/aql/grammar.y go/aql/lexer.re go/aql/tokens.re $(DEST)/
+	install -d $(GODEST)
+	cd go/aql && install -m 0644 go.mod VERSION $(filter-out %_test.go,$(wildcard *.go)) $(CURDIR)/$(GODEST)/
 
 override_dh_auto_clean:
+	-$(MAKE) -C go/aql clean
 	rm -rf debian/.gocache debian/.gopath

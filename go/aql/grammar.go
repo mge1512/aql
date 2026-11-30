@@ -47,7 +47,7 @@
 ** the input.  aqlParse() panics for a token number that is not a terminal
 ** symbol of the grammar.
 */
-// generated from spec: libaql.spec.md sha256:08d49efa6399d79816fb44ac8517bc733b4eb671e2db4cdbd33de7bd3f31e000
+// generated from spec: libaql.spec.md sha256:5b571ff4c9f706301edc911e62c936badb3abde9c910bb1babf4abb79a93d638
 
 package aql
 /* These constants are the numbers of the terminal symbols.
@@ -894,26 +894,16 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	 **  //line <lineno> <thisfile>
 	 */
 	/********** Begin reduce actions **********************************************/
-	case 0 /* statement ::= read end */:
-{	R := yypParser.yystack[yysp+(-1)].minor.yy99
-	_ = R
-{ yyarg.root = R }
-}
-	case 1 /* statement ::= describe end */,
+	case 0 /* statement ::= read end */,
+		1 /* statement ::= describe end */,
+		2 /* statement ::= insert end */,
+		3 /* statement ::= update end */,
 		4 /* statement ::= delete end */:
-{	D := yypParser.yystack[yysp+(-1)].minor.yy99
-	_ = D
-{ yyarg.root = D }
-}
-	case 2 /* statement ::= insert end */:
-{	I := yypParser.yystack[yysp+(-1)].minor.yy99
-	_ = I
-{ yyarg.root = I }
-}
-	case 3 /* statement ::= update end */:
-{	U := yypParser.yystack[yysp+(-1)].minor.yy99
-	_ = U
-{ yyarg.root = U }
+{	var A *node
+	B := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = B
+{ A = B; yyarg.root = A }
+	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 5 /* end ::= */,
 		22 /* label_opt ::= */,
@@ -932,11 +922,15 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 { A = nil }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
-	case 7 /* read ::= select */:
+	case 7 /* read ::= select */,
+		57 /* condition ::= conjunction */,
+		59 /* conjunction ::= negation */,
+		61 /* negation ::= primary */,
+		63 /* primary ::= comparison */:
 {	var A *node
-	S := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = S
-{ A = S }
+	B := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = B
+{ A = B }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 8 /* read ::= from tail */:
@@ -945,7 +939,7 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = F
 	T := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = T
-{ A = newRead(-1, false, nil, F, T) }
+{ A = &node{op: opSelect, tok: -1, kids: []*node{impliedItems(), F, T}} }
 	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 9 /* read ::= first_item more_items from tail */:
@@ -958,7 +952,7 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = F
 	T := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = T
-{ A = newRead(-1, false, prepend(I, M), F, T) }
+{ A = &node{op: opSelect, tok: -1, kids: []*node{prependKid(I, M), F, T}} }
 	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 10 /* select ::= SELECT items from tail */:
@@ -971,7 +965,7 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = F
 	T := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = T
-{ A = newRead(S, false, I, F, T) }
+{ A = &node{op: opSelect, tok: S, kids: []*node{I, F, T}} }
 	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 11 /* select ::= SELECT DISTINCT items from tail */:
@@ -984,7 +978,7 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = F
 	T := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = T
-{ A = newRead(S, true, I, F, T) }
+{ A = &node{op: opSelect, tok: S, flag: true, kids: []*node{I, F, T}} }
 	yypParser.yystack[yysp+(-4)].minor.yy99 = A
 }
 	case 12 /* first_item ::= STAR */,
@@ -1011,27 +1005,33 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	yypParser.yystack[yysp+(1)].minor.yy99 = A
 }
 	case 15 /* more_items ::= more_items COMMA item */,
-		17 /* items ::= items COMMA item */:
+		17 /* items ::= items COMMA item */,
+		50 /* keys ::= keys COMMA key */,
+		80 /* values ::= values COMMA value */,
+		91 /* assignments ::= assignments COMMA assignment */:
 {	var A *node
-	L := yypParser.yystack[yysp+(-2)].minor.yy99
-	_ = L
-	I := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = I
-{ A = appendKid(L, I) }
+	B := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = B
+	C := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = C
+{ A = appendKid(B, C) }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
-	case 16 /* items ::= item */:
+	case 16 /* items ::= item */,
+		49 /* keys ::= key */,
+		79 /* values ::= value */,
+		90 /* assignments ::= assignment */:
 {	var A *node
-	I := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = I
-{ A = &node{op: opList, tok: -1, kids: []*node{I}} }
+	B := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = B
+{ A = listOf(B) }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 19 /* item ::= QSTAR */:
 {	var A *node
 	Q := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = Q
-{ A = leaf(opQstar, Q) }
+{ A = leaf(opQStar, Q) }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 20 /* item ::= WORD label_opt */:
@@ -1061,9 +1061,9 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 {	var A *node
 	W := yypParser.yystack[yysp+(-3)].minor.yy0
 	_ = W
-	G := yypParser.yystack[yysp+(-1)].minor.yy99
-	_ = G
-{ A = &node{op: opCall, tok: W, kids: []*node{G}} }
+	B := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = B
+{ A = &node{op: opCall, tok: W, kids: []*node{B}} }
 	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 26 /* argument ::= STAR */:
@@ -1080,18 +1080,20 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 { A = leaf(opArgNumber, N) }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
-	case 28 /* argument ::= WORD */:
+	case 28 /* argument ::= WORD */,
+		54 /* sort_item ::= WORD */,
+		77 /* operand ::= WORD */:
 {	var A *node
 	W := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = W
-{ A = leaf(opArgWord, W) }
+{ A = leaf(opWord, W) }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 29 /* argument ::= DISTINCT WORD */:
 {	var A *node
 	W := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = W
-{ A = leaf(opArgDistinct, W) }
+{ A = &node{op: opWord, tok: W, flag: true} }
 	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 30 /* from ::= FROM source */:
@@ -1111,7 +1113,7 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = L
 	R := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = R
-{ A = &node{op: opFrom, tok: L, tok2: R, kids: []*node{S, J}} }
+{ A = &node{op: opFrom, tok: -1, kids: []*node{S, J, leaf(opWord, L), leaf(opWord, R)}} }
 	yypParser.yystack[yysp+(-7)].minor.yy99 = A
 }
 	case 32 /* from ::= FROM source INNER JOIN source ON WORD EQ WORD */:
@@ -1124,32 +1126,32 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = L
 	R := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = R
-{ A = &node{op: opFrom, tok: L, tok2: R, kids: []*node{S, J}} }
+{ A = &node{op: opFrom, tok: -1, kids: []*node{S, J, leaf(opWord, L), leaf(opWord, R)}} }
 	yypParser.yystack[yysp+(-8)].minor.yy99 = A
 }
 	case 33 /* source ::= WORD */:
 {	var A *node
 	W := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = W
-{ A = &node{op: opSource, tok: W, tok2: -1} }
+{ A = &node{op: opSource, tok: W} }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 34 /* source ::= WORD WORD */:
 {	var A *node
 	W := yypParser.yystack[yysp+(-1)].minor.yy0
 	_ = W
-	L := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = L
-{ A = &node{op: opSource, tok: W, tok2: L} }
+	B := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = B
+{ A = &node{op: opSource, tok: W, kids: []*node{leaf(opWord, B)}} }
 	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 35 /* source ::= WORD AS WORD */:
 {	var A *node
 	W := yypParser.yystack[yysp+(-2)].minor.yy0
 	_ = W
-	L := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = L
-{ A = &node{op: opSource, tok: W, tok2: L} }
+	B := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = B
+{ A = &node{op: opSource, tok: W, kids: []*node{leaf(opWord, B)}} }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 36 /* tail ::= where_opt group_opt having_opt order_opt limit_opt */:
@@ -1167,13 +1169,12 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 { A = &node{op: opTail, tok: -1, kids: []*node{W, G, H, O, L}} }
 	yypParser.yystack[yysp+(-4)].minor.yy99 = A
 }
-	case 38 /* where_opt ::= WHERE condition */:
+	case 38 /* where_opt ::= WHERE condition */,
+		42 /* having_opt ::= HAVING condition */:
 {	var A *node
-	K := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = K
 	C := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = C
-{ A = &node{op: opWhere, tok: K, kids: []*node{C}} }
+{ A = C }
 	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 40 /* group_opt ::= GROUP BY words */:
@@ -1182,13 +1183,6 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = W
 { A = W }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
-}
-	case 42 /* having_opt ::= HAVING condition */:
-{	var A *node
-	C := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = C
-{ A = C }
-	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 44 /* order_opt ::= ORDER BY keys */:
 {	var A *node
@@ -1208,32 +1202,16 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 {	var A *node
 	W := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = W
-{ A = &node{op: opList, tok: -1, kids: []*node{leaf(opWord, W)}} }
+{ A = listOf(leaf(opWord, W)) }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 48 /* words ::= words COMMA WORD */:
 {	var A *node
-	L := yypParser.yystack[yysp+(-2)].minor.yy99
-	_ = L
+	B := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = B
 	W := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = W
-{ A = appendKid(L, leaf(opWord, W)) }
-	yypParser.yystack[yysp+(-2)].minor.yy99 = A
-}
-	case 49 /* keys ::= key */:
-{	var A *node
-	K := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = K
-{ A = &node{op: opList, tok: -1, kids: []*node{K}} }
-	yypParser.yystack[yysp+(0)].minor.yy99 = A
-}
-	case 50 /* keys ::= keys COMMA key */:
-{	var A *node
-	L := yypParser.yystack[yysp+(-2)].minor.yy99
-	_ = L
-	K := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = K
-{ A = appendKid(L, K) }
+{ A = appendKid(B, leaf(opWord, W)) }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 51 /* key ::= sort_item */:
@@ -1257,24 +1235,14 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 { A = &node{op: opKey, tok: -1, flag: true, kids: []*node{S}} }
 	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
-	case 54 /* sort_item ::= WORD */,
-		77 /* operand ::= WORD */:
-{	var A *node
-	W := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = W
-{ A = leaf(opWord, W) }
-	yypParser.yystack[yysp+(0)].minor.yy99 = A
-}
 	case 55 /* sort_item ::= TEXT */:
 {	var A *node
 	T := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = T
-{ A = leaf(opQuoted, T) }
+{ A = leaf(opQuotedLabel, T) }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 56 /* sort_item ::= call */,
-		57 /* condition ::= conjunction */,
-		63 /* primary ::= comparison */,
 		78 /* operand ::= call */:
 {	var A *node
 	C := yypParser.yystack[yysp+(0)].minor.yy99
@@ -1284,56 +1252,34 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 }
 	case 58 /* condition ::= condition OR conjunction */:
 {	var A *node
-	L := yypParser.yystack[yysp+(-2)].minor.yy99
-	_ = L
-	K := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = K
-	R := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = R
-{ A = joinWith(opOr, K, L, R) }
+	B := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = B
+	C := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = C
+{ A = joinCondition(opOr, B, C) }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
-}
-	case 59 /* conjunction ::= negation */:
-{	var A *node
-	N := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = N
-{ A = N }
-	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 60 /* conjunction ::= conjunction AND negation */:
 {	var A *node
-	L := yypParser.yystack[yysp+(-2)].minor.yy99
-	_ = L
-	K := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = K
-	R := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = R
-{ A = joinWith(opAnd, K, L, R) }
+	B := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = B
+	C := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = C
+{ A = joinCondition(opAnd, B, C) }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
-}
-	case 61 /* negation ::= primary */:
-{	var A *node
-	P := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = P
-{ A = P }
-	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 62 /* negation ::= NOT negation */:
 {	var A *node
-	K := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = K
-	N := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = N
-{ A = &node{op: opNot, tok: K, kids: []*node{N}} }
+	B := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = B
+{ A = &node{op: opNot, tok: -1, kids: []*node{B}} }
 	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 64 /* primary ::= LPAREN condition RPAREN */:
 {	var A *node
-	K := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = K
-	C := yypParser.yystack[yysp+(-1)].minor.yy99
-	_ = C
-{ A = &node{op: opParen, tok: K, kids: []*node{C}} }
+	B := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = B
+{ A = &node{op: opParen, tok: -1, kids: []*node{B}} }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 65 /* comparison ::= operand EQ value */,
@@ -1341,31 +1287,25 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 {	var A *node
 	O := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = O
-	K := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = K
+	E := yypParser.yystack[yysp+(-1)].minor.yy0
+	_ = E
 	V := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = V
-{ A = &node{op: opCompare, tok: K, kids: []*node{O, nil, V}} }
+{ A = &node{op: opCompare, tok: E, kids: []*node{O, V}} }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 67 /* comparison ::= operand IS NULL */:
 {	var A *node
 	O := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = O
-	K := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = K
-{ A = &node{op: opIsNull, tok: K, kids: []*node{O, nil}} }
+{ A = &node{op: opIsNull, tok: -1, kids: []*node{O}} }
 	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 68 /* comparison ::= operand IS NOT NULL */:
 {	var A *node
 	O := yypParser.yystack[yysp+(-3)].minor.yy99
 	_ = O
-	K := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = K
-	N := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = N
-{ A = &node{op: opIsNull, tok: K, kids: []*node{O, leaf(opNotOpt, N)}} }
+{ A = &node{op: opIsNull, tok: -1, flag: true, kids: []*node{O}} }
 	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 69 /* comparison ::= operand not_opt IN LPAREN values RPAREN */:
@@ -1374,11 +1314,9 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = O
 	N := yypParser.yystack[yysp+(-4)].minor.yy99
 	_ = N
-	K := yypParser.yystack[yysp+(-3)].minor.yy0
-	_ = K
 	V := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = V
-{ A = &node{op: opInList, tok: K, kids: []*node{O, N, V}} }
+{ A = negateIf(N, &node{op: opInList, tok: -1, kids: []*node{O, V}}) }
 	yypParser.yystack[yysp+(-5)].minor.yy99 = A
 }
 	case 70 /* comparison ::= operand not_opt IN LPAREN select RPAREN */:
@@ -1387,11 +1325,9 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = O
 	N := yypParser.yystack[yysp+(-4)].minor.yy99
 	_ = N
-	K := yypParser.yystack[yysp+(-3)].minor.yy0
-	_ = K
-	S := yypParser.yystack[yysp+(-1)].minor.yy99
-	_ = S
-{ A = &node{op: opInQuery, tok: K, kids: []*node{O, N, S}} }
+	Q := yypParser.yystack[yysp+(-1)].minor.yy99
+	_ = Q
+{ A = negateIf(N, &node{op: opInQuery, tok: -1, kids: []*node{O, Q}}) }
 	yypParser.yystack[yysp+(-5)].minor.yy99 = A
 }
 	case 71 /* comparison ::= operand not_opt CONTAINS value */:
@@ -1404,7 +1340,7 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = K
 	V := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = V
-{ A = &node{op: opContains, tok: K, kids: []*node{O, N, V}} }
+{ A = negateIf(N, &node{op: opContains, tok: K, kids: []*node{O, V}}) }
 	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 72 /* comparison ::= operand not_opt LIKE value */:
@@ -1417,7 +1353,7 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = K
 	V := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = V
-{ A = &node{op: opLike, tok: K, kids: []*node{O, N, V}} }
+{ A = negateIf(N, &node{op: opLike, tok: K, kids: []*node{O, V}}) }
 	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 73 /* comparison ::= operand not_opt BETWEEN value AND value */:
@@ -1428,11 +1364,11 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = N
 	K := yypParser.yystack[yysp+(-3)].minor.yy0
 	_ = K
-	V := yypParser.yystack[yysp+(-2)].minor.yy99
-	_ = V
-	W := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = W
-{ A = &node{op: opBetween, tok: K, kids: []*node{O, N, V, W}} }
+	L := yypParser.yystack[yysp+(-2)].minor.yy99
+	_ = L
+	H := yypParser.yystack[yysp+(0)].minor.yy99
+	_ = H
+{ A = negateIf(N, &node{op: opBetween, tok: K, kids: []*node{O, L, H}}) }
 	yypParser.yystack[yysp+(-5)].minor.yy99 = A
 }
 	case 74 /* comparison ::= operand not_opt MATCH TEXT */:
@@ -1445,112 +1381,62 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 	_ = K
 	T := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = T
-{ A = &node{op: opMatch, tok: K, kids: []*node{O, N, leaf(opValue, T)}} }
+{ A = negateIf(N, &node{op: opMatch, tok: K, kids: []*node{O, leaf(opValue, T)}}) }
 	yypParser.yystack[yysp+(-3)].minor.yy99 = A
 }
 	case 76 /* not_opt ::= NOT */:
 {	var A *node
-	K := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = K
-{ A = leaf(opNotOpt, K) }
+	N := yypParser.yystack[yysp+(0)].minor.yy0
+	_ = N
+{ A = leaf(opNotKeyword, N) }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
-}
-	case 79 /* values ::= value */:
-{	var A *node
-	V := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = V
-{ A = &node{op: opList, tok: -1, kids: []*node{V}} }
-	yypParser.yystack[yysp+(0)].minor.yy99 = A
-}
-	case 80 /* values ::= values COMMA value */:
-{	var A *node
-	L := yypParser.yystack[yysp+(-2)].minor.yy99
-	_ = L
-	V := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = V
-{ A = appendKid(L, V) }
-	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 81 /* value ::= TEXT */,
-		83 /* value ::= TRUE */:
+		82 /* value ::= NUMBER */,
+		83 /* value ::= TRUE */,
+		84 /* value ::= FALSE */,
+		85 /* value ::= NULL */:
 {	var A *node
 	T := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = T
 { A = leaf(opValue, T) }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
-	case 82 /* value ::= NUMBER */,
-		85 /* value ::= NULL */:
-{	var A *node
-	N := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = N
-{ A = leaf(opValue, N) }
-	yypParser.yystack[yysp+(0)].minor.yy99 = A
-}
-	case 84 /* value ::= FALSE */:
-{	var A *node
-	F := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = F
-{ A = leaf(opValue, F) }
-	yypParser.yystack[yysp+(0)].minor.yy99 = A
-}
 	case 86 /* describe ::= DESCRIBE */:
 {	var A *node
-	D := yypParser.yystack[yysp+(0)].minor.yy0
-	_ = D
-{ A = &node{op: opDescribe, tok: D, tok2: -1} }
+{ A = &node{op: opDescribe, tok: -1} }
 	yypParser.yystack[yysp+(0)].minor.yy99 = A
 }
 	case 87 /* describe ::= DESCRIBE WORD */:
 {	var A *node
-	D := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = D
 	W := yypParser.yystack[yysp+(0)].minor.yy0
 	_ = W
-{ A = &node{op: opDescribe, tok: D, tok2: W} }
+{ A = &node{op: opDescribe, tok: -1, kids: []*node{leaf(opWord, W)}} }
 	yypParser.yystack[yysp+(-1)].minor.yy99 = A
 }
 	case 88 /* insert ::= INSERT INTO WORD LPAREN words RPAREN VALUES LPAREN values RPAREN */:
 {	var A *node
-	W := yypParser.yystack[yysp+(-7)].minor.yy0
-	_ = W
+	E := yypParser.yystack[yysp+(-7)].minor.yy0
+	_ = E
 	C := yypParser.yystack[yysp+(-5)].minor.yy99
 	_ = C
 	K := yypParser.yystack[yysp+(-3)].minor.yy0
 	_ = K
 	V := yypParser.yystack[yysp+(-1)].minor.yy99
 	_ = V
-{ A = &node{op: opInsert, tok: W, tok2: K, kids: []*node{C, V}} }
+{ A = &node{op: opInsert, tok: E, kids: []*node{C, V, leaf(opMark, K)}} }
 	yypParser.yystack[yysp+(-9)].minor.yy99 = A
 }
 	case 89 /* update ::= UPDATE WORD SET assignments WHERE condition */:
 {	var A *node
-	W := yypParser.yystack[yysp+(-4)].minor.yy0
-	_ = W
+	E := yypParser.yystack[yysp+(-4)].minor.yy0
+	_ = E
 	S := yypParser.yystack[yysp+(-2)].minor.yy99
 	_ = S
-	K := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = K
 	C := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = C
-{ A = &node{op: opUpdate, tok: W, tok2: K, kids: []*node{S, C}} }
+{ A = &node{op: opUpdate, tok: E, kids: []*node{S, C}} }
 	yypParser.yystack[yysp+(-5)].minor.yy99 = A
-}
-	case 90 /* assignments ::= assignment */:
-{	var A *node
-	S := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = S
-{ A = &node{op: opList, tok: -1, kids: []*node{S}} }
-	yypParser.yystack[yysp+(0)].minor.yy99 = A
-}
-	case 91 /* assignments ::= assignments COMMA assignment */:
-{	var A *node
-	L := yypParser.yystack[yysp+(-2)].minor.yy99
-	_ = L
-	S := yypParser.yystack[yysp+(0)].minor.yy99
-	_ = S
-{ A = appendKid(L, S) }
-	yypParser.yystack[yysp+(-2)].minor.yy99 = A
 }
 	case 92 /* assignment ::= WORD EQ value */:
 {	var A *node
@@ -1563,13 +1449,11 @@ func yy_reduce(yypParser *yyParser, yyruleno int, yyLookahead int, yyLookaheadTo
 }
 	case 93 /* delete ::= DELETE FROM WORD WHERE condition */:
 {	var A *node
-	W := yypParser.yystack[yysp+(-2)].minor.yy0
-	_ = W
-	K := yypParser.yystack[yysp+(-1)].minor.yy0
-	_ = K
+	E := yypParser.yystack[yysp+(-2)].minor.yy0
+	_ = E
 	C := yypParser.yystack[yysp+(0)].minor.yy99
 	_ = C
-{ A = &node{op: opDelete, tok: W, tok2: K, kids: []*node{C}} }
+{ A = &node{op: opDelete, tok: E, kids: []*node{C}} }
 	yypParser.yystack[yysp+(-4)].minor.yy99 = A
 }
 	default:
