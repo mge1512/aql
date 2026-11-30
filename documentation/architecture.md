@@ -339,7 +339,8 @@ Go binding is in `go/aql/`. The work goes on in this order:
 1. The first release of the Go binding, `go/aql/v0.7.1`, so that a server
    can vendor it. This step is done.
 2. The specification of aha-aql takes its front end from libaql. Before
-   that, libaql gets Version 0.8.0 and a release of the Go binding from it.
+   that, libaql got Version 0.8.0 and the release `go/aql/v0.8.0` of the
+   Go binding.
 3. aha-aql is translated again. Its recorded probe statements are the
    regression check, for aha-aql and for libaql.
 4. Both specifications are refined with what steps 2 and 3 show.
@@ -369,6 +370,21 @@ The library does not have these parts yet. Step 4 decides their order:
 - The adapter contract and a reference backend for the examples
 - The shell
 
+One of these parts has been on the backlog since 2026-11-30. The
+evaluation of `JOIN`, of `IN` with a subquery and of `HAVING` moves from
+aha-aql into libaql. Fetch planning and `MATCH` stay in aha-aql. For
+aha-aql 0.25.0 this means:
+
+- To libaql: the pairs of a join and their `WHERE` condition, the list of
+  values that a subquery gives, and the groups that `HAVING` keeps.
+- In aha-aql: the order in which the two entities of a join are read, the
+  list of values that reads the second entity, every request, and `MATCH`.
+
+The move needs one decision first. The evaluation compares values of
+records, and libaql has no record and no field type yet. Either the
+comparison of values and the grouping move too, or libaql asks the server
+for them.
+
 An earlier plan had aha-aql as the last step, after all these parts. The
 order changed on 2026-11-28, so that a server uses the front end before more
 is built on it.
@@ -376,7 +392,20 @@ is built on it.
 The Go binding so far: the first translation was made from Version 0.6.0.
 It proved the tools of 4.11 and 4.12, and its findings went into Version
 0.7.0. The translation of 0.7.0 was a full regeneration, and the one of
-0.7.1 was an incremental run.
+0.7.1 was an incremental run. The translation of 0.8.0 was a full
+regeneration again.
+
+The review of the 0.8.0 code compared it with the 0.7.1 code. Both read
+about 336000 texts with the read set and with the write set. The texts
+were the recorded statements of aha-aql, the texts of the specification,
+changed forms of both, and the test texts of the tokenizer. Apart from the
+positions, every result and every message was the same. One difference
+does not show in these texts. The 0.7.1 code took the classes of letters
+and of white space for the second reading and for the apostrophe hint from
+the Go library. The 0.8.0 code takes them from re2c, as the tokenizer
+does. The two differ for a letter that the tables of the Go library do not
+have yet. Go 1.24 has the tables of Unicode 15.0, and re2c 4.6 has those
+of Unicode 17.0.
 
 ## 6. Open points
 
@@ -397,11 +426,39 @@ It proved the tools of 4.11 and 4.12, and its findings went into Version
   translation has about 30 names that start with `YY` in the package. They
   need a change of the Go template before the first release of the binding.
 - The classes of letters outside the tokenizer. The check for an apostrophe
-  inside a word and the apostrophe hint use the Unicode tables of the target
-  language. The tokenizer uses those of re2c. The two can differ for a new
-  letter, and a second binding has other tables again.
-- The names of the packages of a binding, and its install path. The two
-  translations to Go chose different names.
+  inside a word and the apostrophe hint used the Unicode tables of the
+  target language up to 0.7.1. The tokenizer uses those of re2c. The two can
+  differ for a new letter, and a second binding has other tables again. The
+  translation of 0.8.0 to Go solved this on its own. Its lexer file has a
+  third block of re2c that gives the class of one character. The hints do
+  not ask for that block yet, so the next translation can decide otherwise.
+- The names of the packages of a binding, and its install path. The hints
+  name neither, and the translations to Go chose different names. The
+  packages of 0.7.0 and 0.7.1 are `golang-github-mge1512-aql-devel` (RPM)
+  and `golang-github-mge1512-aql-dev` (DEB). Those of 0.8.0 are
+  `golang-github-mge1512-aql-go-aql-devel` and
+  `golang-github-mge1512-aql-go-aql-dev`, and its RPM installs the source
+  below another directory.
+- The recipe of `dist`. The hints name the layout of the release tarball
+  and not the options of `tar`. The Makefile of 0.7.1 gave every file in
+  the tarball the same time, and the Makefile of 0.8.0 does not. Two runs of
+  `make dist` must give the same tarball, so the hints need the recipe.
+- A set of kinds that is neither the read set nor the write set. The
+  precondition of parse-statement excludes such a set, and the
+  specification names no result for it. The Go binding takes every set
+  without select and describe as the write set. An empty set therefore
+  accepts a write statement.
+- The period after the what of refuse-at. A server cuts a long word of the
+  statement in its what, and the cut word ends with three periods. When the
+  what ends with such a word, the message S03 has a fourth period after it.
+  In the messages that libaql writes itself, that period is left out.
+- The apostrophe hint ends without a period. The next part of the message,
+  for example `Form:`, follows it directly.
+- Two rows of classify-failure leave open a case that no statement
+  reaches. X02 names the keyword of W04 for UPDATE and DELETE and not for
+  INSERT. R24 takes the function name from the token two places before, and
+  it does not say that this token exists. The translator of 0.8.0 reported
+  both.
 - The guide has one example. The message S14 shows it for every entity. A
   server may want to show the example of the entity that the statement
   names.
@@ -416,3 +473,13 @@ It proved the tools of 4.11 and 4.12, and its findings went into Version
 - The notation for catalog tables. It could extend the TYPE tables of PCD.
 - Lint rules in PCD for the token table and the grammar block.
 - A statement for actions that are not records.
+- A fuzz test in each binding. The translator of the Go binding ran a check
+  with random statements on its own, in the first translation and in the
+  translation of Version 0.8.0. The check ran outside the source tree and
+  left no file, so nobody can repeat it. The hints of a binding can ask for
+  a fuzz target among its tests instead. Such a test is about one invariant:
+  parse-statement returns a Statement or an error for every text. This has
+  been on the backlog since 2026-11-30.
+- Paths in the translation report. The translator of 0.8.0 wrote the
+  directory of its machine into the report. The prompt of the translation
+  can ask for paths below the repository.

@@ -124,12 +124,15 @@ the standard library of its language and no other library.
 - The specification has the front end so far: the tokens, the grammar, the
   limits, and the messages for a statement that cannot be read. Its Versions
   are in `documentation/CHANGELOG.md`.
-- `go/aql/` has the Go binding of this front end. Its first release is the
-  tag `go/aql/v0.7.1`, from specification Version 0.7.1. A Go module gets
-  it with `go get github.com/mge1512/aql/go/aql@v0.7.1`.
+- `go/aql/` has the Go binding of this front end. Its release is the tag
+  `go/aql/v0.8.0`, from specification Version 0.8.0. A Go module gets it
+  with `go get github.com/mge1512/aql/go/aql@v0.8.0`. The first release
+  was `go/aql/v0.7.1`.
 - The release has the major version 0. The interface can change with the
-  next Version.
-- Known limits of 0.7.1:
+  next Version. It changed with 0.8.0. A name in a statement is now a
+  `Word` with its position. Two new calls build the error for a statement
+  that a server refuses by a rule of its own.
+- Known limits of 0.8.0:
   - A language model wrote the code and its tests from the specification.
     The code has no complete review yet.
   - The package exports 29 names that start with `YY`. They come from the

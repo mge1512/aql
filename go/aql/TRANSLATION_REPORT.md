@@ -58,7 +58,7 @@ merged hash equals the host hash.
   source is the language hints file (source 2), `specification/libaql.go.hints.md`
   section 1. The spec META has no `Module:` field. The identity is the same
   in `go.mod`, README.md, `libaql.spec` (`goipath`) and `debian/rules`.
-- Delivery mode: filesystem. The files are in `/tmp/readwrite/aql/go/aql/`,
+- Delivery mode: filesystem. The files are in `go/aql/` of the work tree,
   not committed. The work tree shows the earlier translation as deleted. That
   was the state at the start of the session. Its files were not read, so this
   is a full regeneration.
