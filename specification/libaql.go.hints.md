@@ -10,7 +10,7 @@ Module:   github.com/mge1512/aql/go/aql
 Package:  aql
 
 Every statement about a tool in this file was run with lemongrass 0.1.1,
-re2c 4.6 and Go 1.24.7, on the specification at Version 0.7.1.
+re2c 4.6 and Go 1.24.7, on the specification at Version 0.8.0.
 
 ## 1. Identity, place and version
 
@@ -191,6 +191,10 @@ clean:
   builds, and it reads no token. The code that builds the Statement reads
   the tokens after the parse. The value of `%extra_argument` has the
   result of the parse and no token list.
+- The code that builds the Statement gives a `Word` the text and the
+  position of its token. It takes the other positions from the tokens
+  that the reading rule for positions names. It counts no position
+  again.
 - A trial of classify-failure is safe with this form. Its last token has
   an index outside the token list, and no action reads it.
 - In Go, `allowed_kinds` is a `[]StatementKind`. The functions `ReadSet()`
@@ -226,6 +230,9 @@ clean:
 - `<where>` and every position in a message count characters from 1.
 - Capital letters in a message are made like the keywords of section 4:
   only the letters `a` to `z` change.
+- `RefuseAt` gets its position in characters. It makes the two checks of
+  step 1 first, as section 4 says for `ParseStatement`. It makes no
+  `[]rune` of a text that those checks refuse.
 
 ## 8. The check against the specification
 
@@ -322,6 +329,13 @@ order. It found each of them.
 - The example text_that_is_not_valid needs a byte that is not valid UTF-8.
   Write it as `\xff` in a Go string.
 - `make test` runs the checks of section 3 first and then `go test ./...`.
+- An example that shows no position is tested without the positions.
+  Write the expected Statement without them, and compare with a function
+  that leaves the positions out.
+- The positions have two tests. One is the example positions_of_names.
+  The other is the rule of the INVARIANTS. It holds for every statement
+  that an example accepts: the text has the name of each `Word` at its
+  position, counted in characters.
 
 ## 10. Packaging
 
@@ -360,6 +374,8 @@ const MaxEcho = 40
 const ExcerptLength = 24
 
 func ParseStatement(text string, allowedKinds []StatementKind, guide Guide) (Statement, error)
+func RefuseAt(text string, kind StatementKind, position uint32, what string, guide Guide) *AqlError
+func RefuseWithoutID() *AqlError
 func ReadSet() []StatementKind
 func WriteSet() []StatementKind
 
@@ -371,7 +387,7 @@ const ErrorSyntax ErrorKind = "syntax"
 type AqlError struct { Kind ErrorKind; Message string }
 func (e *AqlError) Error() string
 
-type Word string
+type Word struct { Name string; Position uint32 }
 type Value interface{ /* Text | Number | Boolean | Null */ }
 type Text string
 type Number string
@@ -379,7 +395,7 @@ type Boolean bool
 type Null struct{}
 type AggregateFunction string
 const FuncCount, FuncSum, FuncAvg, FuncMin, FuncMax AggregateFunction  // "count" "sum" "avg" "min" "max"
-type Aggregate struct { Function AggregateFunction; Argument *Word; Distinct bool }
+type Aggregate struct { Function AggregateFunction; Argument *Word; Distinct bool; Position uint32 }
 type Operand interface{ /* Word | Aggregate */ }
 type SelectItem interface{ /* Star | QualifiedStar | OperandItem */ }
 type Star struct{}
@@ -391,13 +407,13 @@ type Condition interface{ /* Comparison | NullTest | InList | InQuery | AllOf | 
 type Comparison struct { Operand Operand; Operator Operator; Value Value }
 type NullTest struct { Operand Operand; Negated bool }
 type InList struct { Operand Operand; Values []Value }
-type InQuery struct { Operand Operand; Query ReadStatement }
+type InQuery struct { Operand Operand; Query ReadStatement; Position uint32 }
 type AllOf struct { Members []Condition }
 type AnyOf struct { Members []Condition }
 type Negation struct { Member Condition }
 type Source struct { Entity Word; Alias *Word }
 type Join struct { Source Source; Left Word; Right Word }
-type QuotedLabel struct { Label Text }
+type QuotedLabel struct { Label Text; Position uint32 }
 type SortKey interface{ /* Word | Aggregate | QuotedLabel */ }
 type OrderKey struct { Key SortKey; Descending bool }
 type Statement interface{ /* ReadStatement | DescribeStatement | InsertStatement | UpdateStatement | DeleteStatement */ }
@@ -416,6 +432,12 @@ type DeleteStatement struct { Entity Word; Guards []Assignment }
   `error` such a value is not nil, and a caller that passes it on takes a
   correct statement for a failure. Write `return statement, nil`.
 - A caller gets the kind and the message with `errors.As`.
+- `RefuseAt` and `RefuseWithoutID` return a `*AqlError` that is never nil.
+  A server returns it as its `error`.
+- In `RefuseAt` the position 0 stands for none, the end of the statement.
+  A kind that is none of the five constants is taken as `KindSelect`.
+- `Position` counts characters from 1. It is the position of the token,
+  which tokenize already has in characters.
 - The interfaces `Value`, `Operand`, `SelectItem`, `Condition`, `SortKey`
   and `Statement` are closed. Each has one method that is not exported.
   Only the types of the comment beside it have that method.

@@ -2,7 +2,7 @@
 
 ## META
 Deployment:   library
-Version:      0.7.1
+Version:      0.8.0
 Spec-Schema:  0.4.0
 Author:       Matthias G. Eckermann <mge@mailbox.org>
 License:      MIT
@@ -21,7 +21,10 @@ statement in the same way, and it answers a mistake with the same message.
 
 This Version has the front end of the library: the tokens, the grammar,
 the limits, and the messages for a statement that cannot be read. It looks
-up no name. An entity or a field stays as the statement writes it.
+up no name. An entity or a field stays as the statement writes it, and it
+has its position in the statement. A server can refuse a statement that
+libaql has read, by a rule of its own. It gets the error for that from
+libaql, in the wording of the other messages.
 
 AQL uses only keywords that SQL also has.
 
@@ -75,9 +78,10 @@ Token := {
   position: u32         // position of the first character of the token
 }
 
-Word := string
+Word := { name: string, position: u32 }
 // A name as the statement writes it: an entity, a field, an alias, or a
-// field with a qualifier and a period before it (t.name).
+// field with a qualifier and a period before it (t.name). The position is
+// that of the first character of the name.
 
 Value   := Text | Number | Boolean | Null
 Text    := string
@@ -89,7 +93,8 @@ Null    := no value
 Aggregate := {
   function: count | sum | avg | min | max,
   argument: Word or none,        // none means COUNT(*)
-  distinct: Boolean
+  distinct: Boolean,
+  position: u32                  // of the WORD of the call
 }
 Operand := Word | Aggregate
 
@@ -108,16 +113,18 @@ Comparison := {
 }
 NullTest := { operand: Operand, negated: Boolean }  // IS NULL, IS NOT NULL
 InList   := { operand: Operand, values: List<Value> }
-InQuery  := { operand: Operand, query: ReadStatement }
+InQuery  := { operand: Operand, query: ReadStatement, position: u32 }
 AllOf    := { members: List<Condition> }            // AND
 AnyOf    := { members: List<Condition> }            // OR
 Negation := { member: Condition }                   // NOT
+// The position of an InQuery is that of the SELECT of its subquery.
 
 Source   := { entity: Word, alias: Word or none }
 Join     := { source: Source, left: Word, right: Word }   // ON left = right
 
-QuotedLabel := { label: Text }                      // ORDER BY 'label'
+QuotedLabel := { label: Text, position: u32 }       // ORDER BY 'label'
 OrderKey    := { key: Operand | QuotedLabel, descending: Boolean }
+// The position of a QuotedLabel is that of the quote that opens it.
 
 ReadStatement := {
   items:    List<SelectItem>,
@@ -173,6 +180,8 @@ Aql {
   // language.
   required-methods:
     ParseStatement(text, allowed_kinds, guide) -> Statement | AqlError
+    RefuseAt(text, kind, position, what, guide) -> AqlError
+    RefuseWithoutId() -> AqlError
 
   implementations-required:
     production:  the library itself
@@ -397,14 +406,92 @@ grammar.
 - DESCRIBE has the entity of its WORD, and no entity without one.
 - INSERT has the WORD after INTO as its entity. Its columns are the WORDs in the first parentheses, and its values are the values in the second parentheses, in their order.
 - UPDATE has the WORD after UPDATE as its entity and one Assignment for each `WORD = value` after SET. UPDATE and DELETE have one guard for each comparison of their condition, in their order. check-forms makes sure that each of them has the form `WORD = value`.
+- Positions. A Word has the characters and the position of its WORD token. The qualifier of a QualifiedStar has the position of its QSTAR token. An Aggregate has the position of the WORD of its call. A QuotedLabel has the position of its TEXT. An InQuery has the position of the SELECT of its subquery. The two comparisons that BETWEEN gives have the same operand, with the same position. The second reading changes no position: a position counts the characters of the text as parse-statement got it.
 
 POSTCONDITIONS:
 - a text that the strict reading accepts is never read by the second reading
 - no token is left after the statement, except one `;`
 - the result has every WORD as the statement writes it
+- the text has the name of every Word of the result at the position of that Word
 
 ERRORS:
 - syntax: S21 and L01 for the text as a whole; S04, S07, W01 and W02 for the kind; L03; S12; every error of tokenize, of classify-failure and of check-forms
+
+## BEHAVIOR: refuse-at
+Constraint: required
+
+Builds the error for a statement that the server refuses at one place. A
+server calls it for a statement that parse-statement has read. The server
+has rules that libaql does not know. One example is the rule for the fields
+that can be a key of ORDER BY in a statement with GROUP BY. With this
+BEHAVIOR the error for such a rule has the wording of a statement that
+cannot be read.
+
+INPUTS:
+```
+text:     string           // the statement, as parse-statement got it
+kind:     StatementKind    // the kind of the statement
+position: u32 or none      // the place; none is the end of the statement
+what:     string           // what the server expects at that place
+guide:    Guide
+```
+
+OUTPUTS:
+```
+error: AqlError
+```
+
+PRECONDITIONS:
+- what is a text of the server, as the texts of the guide are. A word of the statement inside it is cut as step 2 of syntax-messages says
+- for the kinds select and describe: guide.entities is not empty, and guide.example is a read statement that parse-statement accepts
+
+STEPS:
+1. The text as a whole. Make the two checks of step 1 of parse-statement; on failure → the error of that check.
+2. The place. White space is the class `space` of tokenize.
+   a. If position is none, the place is END, the end of the statement.
+   b. If position is 0 or above the number of characters of text, the place is END.
+   c. If only white space follows from position, the place is END.
+   d. In every other case `<where>` has position as the position of its token.
+3. If the kind is select or describe → syntax, message S03 for the place, with what as its `<what>`. An empty what gives no `<what>`.
+4. If the kind is insert, update or delete → syntax, message W03 for the place. Its `<problem>` is `expected <what> at <where>.` For an empty what it is `cannot read the statement at <where>.`
+
+POSTCONDITIONS:
+- the result is an error for every input
+- a message of step 3 or 4 has what as the server wrote it
+- a text that step 1 refuses gets no other work, and its message has no part of it
+
+ERRORS:
+- syntax: S03 or W03 for the place; S21 and L01 for the text as a whole
+
+## BEHAVIOR: refuse-without-id
+Constraint: required
+
+Builds the error for an UPDATE or a DELETE that parse-statement has read
+and whose WHERE does not start with the id of the record. Only the server
+knows which field of an entity is the id. check-forms gives the same
+message for the other statements that do not change one record by its id.
+
+INPUTS:
+```
+none
+```
+
+OUTPUTS:
+```
+error: AqlError
+```
+
+PRECONDITIONS:
+- none
+
+STEPS:
+1. The statement does not change one record by its id → syntax, message W05.
+
+POSTCONDITIONS:
+- the result is an error, and its message is the one of row C12 of check-forms
+
+ERRORS:
+- syntax: W05
 
 ## BEHAVIOR/INTERNAL: tokenize
 Constraint: required
@@ -774,7 +861,7 @@ Placeholders that several messages use:
 | `<read form>` | `SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]` |
 | `<write forms>` | `INSERT INTO entity (field, ...) VALUES ('value', ...)`, `UPDATE entity SET field = 'value', ... WHERE id = 'id'` and `DELETE FROM entity WHERE id = 'id'`, joined by a space, a vertical bar and a space |
 | `<where>` | `the end of the statement` when the place is END. Otherwise `position <n> (<text>)`, with the position of the token and the next ExcerptLength characters of the statement from there, without white space at their two ends |
-| `<expected>` | `: expected <what>` when the row gives a `<what>`, and empty otherwise |
+| `<expected>` | `: expected <what>` when a row, or refuse-at, gives a `<what>`, and empty otherwise |
 | `<apostrophe hint>` | Empty, unless the statement has an apostrophe directly between a letter or digit and a letter. Then: ` The text contains an apostrophe (<run>). Inside text, write an apostrophe twice: <run doubled>`. `<run>` is the run of characters without white space around the first such apostrophe, without the characters ' " % ( ) , ; at its two ends. `<run doubled>` is that run with each of its apostrophes written twice. When `<run>` has more than MaxEcho characters, the hint is empty |
 
 White space in `<where>` and in `<apostrophe hint>` is the class `space` of
@@ -845,6 +932,7 @@ Messages of write statements:
 
 POSTCONDITIONS:
 - no message has more than MaxEcho characters of one word of the statement, and `<where>` has at most ExcerptLength characters of it
+- a `<what>` that comes from refuse-at is in the message as the server wrote it
 
 ERRORS:
 - none
@@ -892,6 +980,8 @@ generator and a lexer generator are tools of the build.
 - For ParseStatement: allowed_kinds is the read set or the write set
 - For ParseStatement: guide.entities is not empty, and guide.example is a
   read statement that parse-statement accepts
+- For RefuseAt: what is a text of the server. For the kinds select and
+  describe, the guide is as ParseStatement needs it
 
 ## POSTCONDITIONS
 
@@ -905,10 +995,12 @@ generator and a lexer generator are tools of the build.
 - [observable] a text that the strict reading accepts is never read by the second reading
 - [observable] text that follows a complete statement is an error, for every statement kind
 - [observable] every syntax error shows a form or a statement, or says in plain words what to send instead, and every statement that a message shows as its example is accepted by parse-statement
-- [observable] no message repeats more than MaxEcho characters of one word of the statement, and no message shows more than ExcerptLength characters from the place of a failure
+- [observable] no message repeats more than MaxEcho characters of one word of the statement, and no message shows more than ExcerptLength characters from the place of a failure. The what of refuse-at is a text of the server and does not count here
 - [observable] a statement with more than MaxStatementLength characters, with more than MaxTokens tokens or with more than MaxNesting open parentheses is refused with the message of that limit
 - [observable] a text that is not valid text is refused with the message S21, and no other check comes before this one
 - [observable] the failing token of a statement and the kinds that can come next follow from the grammar alone
+- [observable] the text of a statement has the name of every Word of its Statement at the position of that Word
+- [observable] refuse-at makes the two checks of step 1 of parse-statement before it reads a place of the text
 - [implementation] the parser is built from the grammar of parse-statement by a parser generator, and the generator reports no conflict
 - [implementation] the patterns and the rules in the implementation are those of the token table and of the grammar of this specification, and a check in the build compares them
 - [implementation] the implementation has no scanner and no parser that is written by hand
@@ -927,6 +1019,10 @@ member that is not shown is none, false or an empty list. An item without
 a label is shown as its operand, and a Comparison as `operand operator
 value`. `COUNT(*)` stands for the Aggregate with the function count and no
 argument.
+
+A Word is shown as its name. Positions are shown only where an example is
+about them. In every other example each Word, Aggregate, QuotedLabel and
+InQuery has the position that the reading rules give.
 
 ### EXAMPLE: read_statement_with_every_clause (of: parse-statement)
 GIVEN:
@@ -1120,6 +1216,49 @@ WHEN:
 THEN:
   the result is the DescribeStatement { entity: Tickets }
   the word is as the statement writes it
+
+### EXAMPLE: positions_of_names (of: parse-statement)
+GIVEN:
+  the fixture guide
+WHEN:
+  parse-statement reads, with the read set,
+  `SELECT t.name, COUNT(DISTINCT p.id) AS n FROM tickets t JOIN projects p ON t.project = p.id ORDER BY 'n' DESC`
+THEN:
+  the result is a ReadStatement with these positions
+    the Word t.name of the first item:      8
+    the Aggregate of COUNT:                 16
+    its argument, the Word p.id:            31
+    the entity tickets of the source:       47
+    its alias t:                            55
+    the entity projects of the join:        62
+    its alias p:                            71
+    the left Word t.project of the join:    76
+    the right Word p.id of the join:        88
+    the QuotedLabel n of ORDER BY:          102
+WHEN:
+  parse-statement reads, with the read set,
+  `SELECT p.* FROM projects p WHERE id IN (SELECT project FROM tickets WHERE status = 'open')`
+THEN:
+  the result is a ReadStatement with these positions
+    the qualifier p of the QualifiedStar:   8
+    the entity projects:                    17
+    its alias p:                            26
+    the operand id of the InQuery:          34
+    the InQuery:                            41
+    the Word project of the subquery:       48
+    the entity tickets of the subquery:     61
+    the operand status of the subquery:     75
+WHEN:
+  parse-statement reads, with the read set,
+  `SELECT id FROM tickets WHERE name = 'it's late' ORDER BY id`
+  and only the second reading can read it
+THEN:
+  the result is a ReadStatement with these positions
+    the Word id of the item:                8
+    the entity tickets:                     16
+    the operand name:                       30
+    the key id of ORDER BY:                 58
+  the second reading changes no position
 
 ### EXAMPLE: second_reading_takes_the_apostrophe (of: parse-statement)
 GIVEN:
@@ -1817,6 +1956,86 @@ WHEN:
 THEN:
   the result is an error of the kind syntax with the message
   `the text that starts with the apostrophe at position 73 is not closed. The text contains an apostrophe (Rider's). Inside text, write an apostrophe twice: Rider''s`
+
+### EXAMPLE: refuse_a_key_of_order_by (of: refuse-at)
+GIVEN:
+  the fixture guide
+  parse-statement has read, with the read set,
+  `SELECT status, COUNT(*) FROM tickets GROUP BY status ORDER BY owner DESC`
+  and the Word owner of the result has the position 63
+  a server that does not take owner as a key of this statement
+WHEN:
+  refuse-at gets this text, the kind select, the position 63 and the what
+  `a field of GROUP BY, a selected field or an aggregate after ORDER BY`
+THEN:
+  the result is an error of the kind syntax with the message
+  `cannot read the statement at position 63 (owner DESC): expected a field of GROUP BY, a selected field or an aggregate after ORDER BY. Form: SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]. Example: SELECT id, name, status FROM tickets WHERE project = 'P-1'`
+
+### EXAMPLE: refuse_at_the_end_of_the_statement (of: refuse-at)
+GIVEN:
+  the fixture guide
+  parse-statement has read, with the read set,
+  `SELECT id, name FROM tickets`
+WHEN:
+  refuse-at gets this text, the kind select, no position and the what
+  `WHERE and a condition`
+THEN:
+  the result is an error of the kind syntax with the message
+  `cannot read the statement at the end of the statement: expected WHERE and a condition. Form: SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]. Example: SELECT id, name, status FROM tickets WHERE project = 'P-1'`
+WHEN:
+  refuse-at gets this text, the kind select, the same what, and the position 0 or the position 500
+THEN:
+  the result is the same error, because such a position is not in the text
+WHEN:
+  refuse-at gets this text with three spaces after it, the kind select, the same what and the position 29
+THEN:
+  the result is the same error, because only white space follows from that position
+WHEN:
+  refuse-at gets this text, the kind select, no position and an empty what
+THEN:
+  the result is an error of the kind syntax with the message
+  `cannot read the statement at the end of the statement. Form: SELECT fields FROM entity [JOIN entity ON a.field = b.field] [WHERE field = 'value' [AND ...]] [GROUP BY field [HAVING COUNT(*) > 1]] [ORDER BY field [DESC]] [LIMIT n]. Example: SELECT id, name, status FROM tickets WHERE project = 'P-1'`
+
+### EXAMPLE: refuse_a_guard_of_a_write_statement (of: refuse-at)
+GIVEN:
+  the fixture guide
+  parse-statement has read, with the write set,
+  `UPDATE tickets SET status = 'done' WHERE id = TRUE`
+  and the Word id of the guard has the position 42
+  a server that takes a text or a number as the id of a ticket
+WHEN:
+  refuse-at gets this text, the kind update, the position 42 and the what
+  `the id of the record in single quotes`
+THEN:
+  the result is an error of the kind syntax with the message
+  `expected the id of the record in single quotes at position 42 (id = TRUE). Forms: INSERT INTO entity (field, ...) VALUES ('value', ...) | UPDATE entity SET field = 'value', ... WHERE id = 'id' | DELETE FROM entity WHERE id = 'id'`
+WHEN:
+  refuse-at gets this text, the kind update, the position 42 and an empty what
+THEN:
+  the result is an error of the kind syntax with the message
+  `cannot read the statement at position 42 (id = TRUE). Forms: INSERT INTO entity (field, ...) VALUES ('value', ...) | UPDATE entity SET field = 'value', ... WHERE id = 'id' | DELETE FROM entity WHERE id = 'id'`
+
+### EXAMPLE: refuse_at_checks_the_text_first (of: refuse-at)
+GIVEN:
+  the fixture guide
+  a text of 70038 characters: `SELECT id FROM tickets WHERE name = '`, then the letter x 70000 times, then `'`
+WHEN:
+  refuse-at gets this text, the kind select, the position 8 and the what `a field name`
+THEN:
+  the result is an error of the kind syntax with the message
+  `the statement has 70038 characters, and a statement has at most 65536. Send a shorter statement.`
+  the message has no part of the text and no part of the what
+
+### EXAMPLE: refuse_a_write_without_the_id (of: refuse-without-id)
+GIVEN:
+  parse-statement has read, with the write set,
+  `UPDATE tickets SET status = 'done' WHERE status = 'open'`
+  a server in which status is not the id of a ticket
+WHEN:
+  the server calls refuse-without-id
+THEN:
+  the result is an error of the kind syntax with the message
+  `one statement changes one record: the WHERE must start with id = '...'. Further conditions are joined with AND and have the form field = 'value'. To change several records, find their ids with the query tool and send one statement per record.`
 
 ## DEPLOYMENT
 

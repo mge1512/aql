@@ -333,12 +333,13 @@ What follows for a binding:
 
 ## 5. Order of work
 
-The front end is done. The specification has it at Version 0.7.1, and the
-Go binding has it in `go/aql/`. The work goes on in this order:
+The front end is done. The specification has it at Version 0.8.0, and the
+Go binding is in `go/aql/`. The work goes on in this order:
 
 1. The first release of the Go binding, `go/aql/v0.7.1`, so that a server
-   can vendor it.
-2. The specification of aha-aql takes its front end from libaql.
+   can vendor it. This step is done.
+2. The specification of aha-aql takes its front end from libaql. Before
+   that, libaql gets Version 0.8.0 and a release of the Go binding from it.
 3. aha-aql is translated again. Its recorded probe statements are the
    regression check, for aha-aql and for libaql.
 4. Both specifications are refined with what steps 2 and 3 show.
@@ -348,6 +349,17 @@ Go binding has it in `go/aql/`. The work goes on in this order:
 With step 2, only the tokens, the grammar and the syntax messages of aha-aql
 come from libaql. aha-aql keeps its own rules for names, its evaluation and
 its write statements.
+
+The plan for step 2 led to two decisions on 2026-11-30:
+
+- A server has rules of its own for a statement that libaql has read. In
+  aha-aql these are, for example, the rules for a key of `ORDER BY` and for
+  the id of a write statement. Version 0.8.0 gives a server what it needs
+  for them. Each name in the Statement has its position, and two calls
+  return the error in the wording of libaql.
+- aha-aql evaluates `JOIN`, `IN (SELECT ...)`, `HAVING` and `MATCH` in its
+  own code from its next Version on. The server then offers the whole
+  language of 4.3. That code goes when the evaluation moves into libaql.
 
 The library does not have these parts yet. Step 4 decides their order:
 
@@ -390,9 +402,14 @@ It proved the tools of 4.11 and 4.12, and its findings went into Version
   letter, and a second binding has other tables again.
 - The names of the packages of a binding, and its install path. The two
   translations to Go chose different names.
-- The forms that libaql reads and aha-aql 0.24 does not evaluate: `JOIN`,
-  `IN` with a subquery, `HAVING` and `MATCH`. The specification of aha-aql
-  has to say what the server does with them.
+- The guide has one example. The message S14 shows it for every entity. A
+  server may want to show the example of the entity that the statement
+  names.
+- A server needs the example of the guide only for a message that shows
+  it. For aha-aql the example costs a request, because its product key
+  comes from the account.
+- The messages W04, W05 and W06 name the id field `id`. In aha-aql the id
+  field of products has the name `key`.
 - The text of the license in a binding. The directory of the Go module has
   the SPDX identifier and links to the text, and a server vendors that
   directory.
